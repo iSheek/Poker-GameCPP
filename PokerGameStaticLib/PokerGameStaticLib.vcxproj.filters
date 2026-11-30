@@ -161,5 +161,11 @@
     <ClInclude Include="include\GameEndStatus.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="include\player\ActionFormatter.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\GameEndStatusFormatter.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

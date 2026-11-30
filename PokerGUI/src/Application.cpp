@@ -6,16 +6,132 @@
 #include "Application.h"
 #include "GUIConstants.h"
 
+#include "ActionFormatter.h"
+#include "CardFormatter.h"
+#include "GameEndStatusFormatter.h"
 #include "SceneObject.h"
 #include "ChipStack.h"
 #include "CardObject.h"
+#include "GUIPlayerChannel.h"
+#include "GameApplication.h"
+#include <iostream>
+
 
 using namespace GUIConstants;
+
+namespace {
+    struct EventVisitor
+    {
+        std::vector<std::string>& eventLogRef;
+        std::optional<ActionRequestEvent>& actionRequestRef;
+
+        void operator()(const TableStateEvent& event)
+        {
+            std::string toPush{ "TABLESTATE: "};
+            toPush += "AMOUNT TO CALL: ";
+            toPush += std::to_string(event.tableState.amountToCall);
+            toPush += " CURRENT POT: ";
+            toPush += std::to_string(event.tableState.currentPot);
+            eventLogRef.push_back(toPush);
+        }
+        void operator()(const PlayerActionEvent& event)
+        {
+            std::string toPush{ "PLAYERACTIONEVENT: " };
+            toPush += "PLAYER: ";
+            toPush += event.playerName + " ";
+            toPush += ActionFormatter::getStringFromAction(event.action.actionType);
+            toPush += " AMOUNT: ";
+            toPush += std::to_string(event.action.amount);
+            eventLogRef.push_back(toPush);
+        }
+        void operator()(const ShowdownEvent& event)
+        {
+            std::string toPush{ "SHOWDOWN: " };
+            toPush += "WINNERS: ";
+            for (const auto& t : event.result.potWinners)
+            {
+                for (const auto& w : t.winnersNames)
+                {
+                    toPush += w;
+                    toPush += " ";
+                }
+            }
+            eventLogRef.push_back(toPush);
+        }
+        void operator()(const CommunityCardDealtEvent& event)
+        {
+            std::string toPush{ "COMMUNITY CARD DEALT: " };
+            auto card{ CardFormatter::getCardName(event.card) };
+            toPush += card.cardRankStr + " " + card.cardSuitStr;
+            eventLogRef.push_back(toPush);
+        }
+        void operator()(const PlayerCardDealtEvent& event)
+        {
+            std::string toPush{"PLAYER CARD DEALT: "};
+            auto card{ CardFormatter::getCardName(event.card) };
+            toPush += card.cardRankStr + " " + card.cardSuitStr;
+            eventLogRef.push_back(toPush);
+        }
+        void operator()(const GameEndEvent& event)
+        {
+            std::string toPush{ "GAME END: " };
+            toPush += GameEndStatusFormatter::getStringFromStatus(event.gameEndStatus);
+            eventLogRef.push_back(toPush);
+        }
+        void operator()(ActionRequestEvent& event)
+        {
+            std::string toPush{ "YOUR TURN: " };
+            toPush += "YOUR CHIPS: " + std::to_string(event.playerState.currentChips);
+            toPush += " YOUR CURRENT BET: " + std::to_string(event.playerState.currentBet);
+            eventLogRef.push_back(toPush);
+            actionRequestRef = std::move(event);
+        }
+    };
+}
 
 void Application::processInput()
 {   // TODO COMMA CLOSES WINDOW ONLY FOR TESTING
     if (glfwGetKey(appWindow.getWindowPtr(), GLFW_KEY_COMMA) == GLFW_PRESS)
         glfwSetWindowShouldClose(appWindow.getWindowPtr(), true);
+}
+
+void Application::startGame(const GameSettings& gameSettings)
+{
+    jThread = std::jthread([this, gameSettings](std::stop_token stopToken) {
+        try {
+            std::shared_ptr<IPlayerChannel> playerChannel{ std::make_shared<GUIPlayerChannel>(eventQueue, stopToken) };
+            GameApplication gameApp{ gameSettings, playerChannel, stopToken };
+            auto result{ gameApp.startSingleplayer() };
+            GameEndEvent endEvent
+            {
+                .gameEndStatus = result
+            };
+            eventQueue.push(std::move(endEvent));
+        }
+        catch (const GameTerminationException&) {}
+        catch (const std::exception& e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+        });
+}
+
+void Application::receiveEvent()
+{
+    std::optional<GameEvent> retrievedEvent{ eventQueue.tryRetrieve() };
+    if (!retrievedEvent.has_value())
+    {
+        return;
+    }
+
+    EventVisitor visitor
+    {
+        .eventLogRef = eventLog,
+        .actionRequestRef = actionRequest
+    };
+
+    std::visit(visitor, retrievedEvent.value());
+
 }
 
 Application::Application() 
@@ -70,6 +186,9 @@ void Application::startRenderLoop()
 
     ChipStack testChipStack{ testChip, 5000 };
     CardObject testCardObject{ testCard, Card{ CardSuit::HEARTS, CardRank::ACE }, frame };
+
+
+
 
     // render loop
     // -----------

@@ -10,8 +10,18 @@
 #include <chrono>
 #include <stdexcept>
 
+void GUIPlayerChannel::checkStopRequest()
+{
+	if (stopToken.stop_requested())
+	{
+		throw GameTerminationException("ERROR GAME TERMINATED");
+	}
+}
+
 void GUIPlayerChannel::onCommunityCardDealt(const Card& card)
 {
+	checkStopRequest();
+
 	CommunityCardDealtEvent event{
 		.card = card
 	};
@@ -20,6 +30,8 @@ void GUIPlayerChannel::onCommunityCardDealt(const Card& card)
 
 void GUIPlayerChannel::onPlayerAction(const std::string& playerName, const PlayerAction& action)
 {
+	checkStopRequest();
+
 	PlayerActionEvent event{
 		.playerName = playerName,
 		.action = action
@@ -29,6 +41,8 @@ void GUIPlayerChannel::onPlayerAction(const std::string& playerName, const Playe
 
 void GUIPlayerChannel::onShowdown(const ShowdownResult& showdownResult)
 {
+	checkStopRequest();
+
 	ShowdownEvent event{
 		.result = showdownResult
 	};
@@ -37,6 +51,8 @@ void GUIPlayerChannel::onShowdown(const ShowdownResult& showdownResult)
 
 void GUIPlayerChannel::renderTable(const TableState& tableState, const std::vector<PublicPlayerInfo>& publicPlayersInfo)
 {
+	checkStopRequest();
+
 	TableStateEvent event{
 		.tableState = tableState,
 		.publicPlayersInfo = publicPlayersInfo
