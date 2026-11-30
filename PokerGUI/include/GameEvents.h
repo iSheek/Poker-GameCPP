@@ -12,6 +12,7 @@
 #include "PublicPlayerInfo.h"
 #include "PlayerState.h"
 #include "ShowdownResult.h"
+#include "GameEndStatus.h"
 #include <vector>
 #include <string>
 #include <variant>
@@ -59,6 +60,7 @@ struct PlayerCardDealtEvent
 	Card card{};
 };
 
+
 /**
 * @brief Struct with data for @ref IInputHandler::requestAction
 * @details The promise must be fulfilled with the player's decision. 
@@ -72,6 +74,14 @@ struct ActionRequestEvent
 };
 
 /**
+* @brief Struct with data for @ref 
+*/
+struct GameEndEvent
+{
+	GameEndStatus gameEndStatus{};
+};
+
+/**
 * @brief Alias for variant of every struct from GameEvents
 */
 using GameEvent = std::variant<
@@ -80,5 +90,6 @@ using GameEvent = std::variant<
 	ShowdownEvent,
 	CommunityCardDealtEvent,
 	PlayerCardDealtEvent,
+	GameEndEvent,
 	ActionRequestEvent
 >;

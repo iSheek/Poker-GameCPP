@@ -21,6 +21,13 @@ private:
 	EventQueue& eventQueue;
 	std::stop_token stopToken{};
 
+	/**
+	* @brief Helper method that throws GameTerminationException if there is a request to stop
+	* @throws GameTerminationException if game is terminated
+	*/
+	void checkStopRequest();
+
+
 public:
 	GUIPlayerChannel(EventQueue& queue, std::stop_token stopToken) : eventQueue(queue), stopToken(stopToken) {}
 

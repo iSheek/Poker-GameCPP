@@ -197,6 +197,11 @@
     <None Include="res\shaders\fsprite.shader" />
     <None Include="res\shaders\vsprite.shader" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PokerGameStaticLib\PokerGameStaticLib.vcxproj">
+      <Project>{ec5fa61a-8590-43bb-9a4c-5d8868fc8352}</Project>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
