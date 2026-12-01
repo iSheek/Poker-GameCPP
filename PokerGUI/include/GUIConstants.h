@@ -241,6 +241,17 @@ namespace GUIConstants
 		// place to which chip stacks and bets are headed towards
 		inline constexpr glm::vec2 CENTER_OF_TABLE(VirtualResolution::WIDTH / 2, VirtualResolution::HEIGHT / 2);
 
+		inline constexpr int COMMUNITY_CARDS_COUNT{ 5 };
+		inline constexpr int COMMUNITY_CARDS_GAP{ 4 };
+
+		inline constexpr int HUD_TOP_EDGE{ 72 };
+
+		inline constexpr int COMMUNITY_CARDS_SLOT_WIDTH{ (COMMUNITY_CARDS_COUNT * SpriteConstants::CARD_VISIBLE_WIDTH) 
+			+ ((COMMUNITY_CARDS_COUNT - 1) * COMMUNITY_CARDS_GAP) };
+
+		inline constexpr float RIGHT_COMMUNITY_CARDS_EDGE{CENTER_OF_TABLE.x + (COMMUNITY_CARDS_SLOT_WIDTH / 2)};
+		inline constexpr float BOTTOM_COMMUNITY_CARDS_EDGE{CENTER_OF_TABLE.y - (SpriteConstants::CARD_VISIBLE_HEIGHT / 2)};
+
 
 		namespace Chipstacks
 		{
@@ -264,5 +275,9 @@ namespace GUIConstants
 			// gap in px between player chips and player bet
 			inline constexpr int STACK_BOX_GAP{ 4 };
 		}
+
+		// between 4 and 5 community card and higher than hud top edge
+		inline constexpr glm::vec2 POT_STACK_CENTER{CENTER_OF_TABLE.x + (1.5f*(SpriteConstants::CARD_VISIBLE_WIDTH + COMMUNITY_CARDS_GAP)),
+		HUD_TOP_EDGE + (2 * Chipstacks::STACK_BOX_GAP) + (Chipstacks::STACK_BOX_HEIGHT/2)};
 	}
 }

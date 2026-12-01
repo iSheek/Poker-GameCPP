@@ -102,21 +102,21 @@ namespace
 		return nextCenter;
 	}
 
-	/**
-	* @brief Helper function that gets center of the bet stack
-	* @param slotCenter center of the box for slot
-	* @return Unrounded center position of the bet stack
-	*/
-	glm::vec2 getBetCenter(glm::vec2 slotCenter)
-	{
-		glm::vec2 dir{ getDirectionToTableCenter(slotCenter) };
+	///**
+	//* @brief Helper function that gets center of the bet stack
+	//* @param slotCenter center of the box for slot
+	//* @return Unrounded center position of the bet stack
+	//*/
+	//glm::vec2 getBetCenter(glm::vec2 slotCenter)
+	//{
+	//	glm::vec2 dir{ getDirectionToTableCenter(slotCenter) };
 
-		glm::vec2 center{ getStackCenter(slotCenter) };
+	//	glm::vec2 center{ getStackCenter(slotCenter) };
 
-		glm::vec2 nextCenter{ getNextBoxCenter(center, dir, glm::vec2(TableSlot::Chipstacks::STACK_BOX_WIDTH / 2.0f, TableSlot::Chipstacks::STACK_BOX_HEIGHT / 2.0f)) };
+	//	glm::vec2 nextCenter{ getNextBoxCenter(center, dir, glm::vec2(TableSlot::Chipstacks::STACK_BOX_WIDTH / 2.0f, TableSlot::Chipstacks::STACK_BOX_HEIGHT / 2.0f)) };
 
-		return nextCenter;
-	}
+	//	return nextCenter;
+	//}
 
 	/**
 	* @brief Helper function that builds and returns SpriteDrawData of the card
@@ -141,8 +141,8 @@ namespace
 }
 
 PlayerSlot::PlayerSlot(glm::vec2 basePosition, const std::string& nickname, const Texture& chipTexture, const Texture& cardTexture, const Texture& cardFrameTexture) :
-	nickname(nickname), baseTablePosition(basePosition), playerStack{ getDrawData(chipTexture, getStackCenter(basePosition)),0 },
-	playerBetStack{ getDrawData(chipTexture, getBetCenter(basePosition)),0 },
+	nickname(nickname), baseTablePosition(basePosition),
+	playerBetStack{ getDrawData(chipTexture, getStackCenter(basePosition)),0 },
 	playerCards{
 	CardObject{ buildPlayerCardDrawData(cardTexture, basePosition, 1), Card{}, cardFrameTexture },
 	CardObject{ buildPlayerCardDrawData(cardTexture, basePosition, 2), Card{}, cardFrameTexture } } 
@@ -151,7 +151,6 @@ PlayerSlot::PlayerSlot(glm::vec2 basePosition, const std::string& nickname, cons
 void PlayerSlot::appendSprites(std::vector<SpriteDrawData>& allSpritesData) const
 {
 	playerBetStack.appendSprites(allSpritesData);
-	playerStack.appendSprites(allSpritesData);
 	if (hasCards)
 	{
 		for (const auto& c : playerCards)

@@ -22,7 +22,6 @@ class PlayerSlot
 private:
 	std::string nickname{};						///< nickname of the player
 	glm::vec2 baseTablePosition{};				///< base position from which every player's sprite will be calculated
-	ChipStack playerStack;						///< player's current chips stack
 	ChipStack playerBetStack;					///< player's current bet stack
 	std::array<CardObject, 2> playerCards;		///< player's cards
 
@@ -49,11 +48,6 @@ public:
 
 	// TODO FOR TESTING ONLY
 	// ====================================
-	void setPlayerStackAmount(int amount)
-	{
-		this->playerStack.setAmount(amount);
-	}
-
 	void setPlayerBetStackAmount(int amount)
 	{
 		this->playerBetStack.setAmount(amount);
