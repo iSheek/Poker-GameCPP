@@ -167,6 +167,7 @@
     <ClCompile Include="src\GUIPlayerChannel.cpp" />
     <ClCompile Include="src\ImGuiLayer.cpp" />
     <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\PlayerSlot.cpp" />
     <ClCompile Include="src\ResourceManager.cpp" />
     <ClCompile Include="src\SceneObject.cpp" />
     <ClCompile Include="src\ShaderProgram.cpp" />
@@ -185,6 +186,7 @@
     <ClInclude Include="include\GUIPlayerChannel.h" />
     <ClInclude Include="include\GUIConstants.h" />
     <ClInclude Include="include\ImGuiLayer.h" />
+    <ClInclude Include="include\PlayerSlot.h" />
     <ClInclude Include="include\ResourceManager.h" />
     <ClInclude Include="include\SceneObject.h" />
     <ClInclude Include="include\ShaderProgram.h" />
