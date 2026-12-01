@@ -15,6 +15,7 @@
 #include "CardObject.h"
 #include "GUIPlayerChannel.h"
 #include "GameApplication.h"
+#include "PlayerSlot.h"
 #include <iostream>
 
 
@@ -202,6 +203,21 @@ void Application::startRenderLoop()
 
     int valueToRaise{};
 
+    glm::vec2 testPositionSlot{GUIConstants::TableSlot::CENTERS_OF_SLOTS[0]};
+
+    PlayerSlot playerSlot{ testPositionSlot, "TESTNICK", resourceManager.getTextureRef(TextureNames::CHIP_TEXTURE),
+        resourceManager.getTextureRef(TextureNames::CARDS_ATLAS), 
+        resourceManager.getTextureRef(TextureNames::CARD_FRAME)};
+
+    SpriteDrawData testSlotFrame
+    {
+        .texture = frame,
+        .position = testPositionSlot,
+        .size = glm::vec2(100.0f, 88.0f),
+        .rotation = 0.0f,
+        .UVrect = glm::vec4(0.0f, 0.0f, 1.0f, 1.0f),
+        .multiplier = glm::vec4(1.0f, 0.0f, 0.0f, 0.4f)
+    };
 
     // render loop
     // -----------
@@ -277,10 +293,11 @@ void Application::startRenderLoop()
         ImGui::End();
 
         ImGui::Begin("TESTSCREEN");
-        ImGui::SliderInt("Rank", &rank, 1, 13);
-        ImGui::SliderInt("Color", &color, 1, 4);
-        ImGui::Checkbox("isHighlighted", &isHighlighted);
-        ImGui::Checkbox("isHidden", &isHidden);
+        //ImGui::SliderInt("Rank", &rank, 1, 13);
+        //ImGui::SliderInt("Color", &color, 1, 4);
+        //ImGui::Checkbox("isHighlighted", &isHighlighted);
+        //ImGui::Checkbox("isHidden", &isHidden);
+        ImGui::Checkbox("setHasCards", &isHidden);
         ImGui::SliderInt("Amount", &amount, 0, 6000);
         ImGui::End();
 
@@ -291,15 +308,20 @@ void Application::startRenderLoop()
         //glClearColor(clear_color.x * clear_color.w, clear_color.y * clear_color.w, clear_color.z * clear_color.w, clear_color.w);
         //glClear(GL_COLOR_BUFFER_BIT);
 
-        testCardObject.setCard(Card{ static_cast<CardSuit>(color), static_cast<CardRank>(rank) });
-        testCardObject.setIsHidden(isHidden);
-        testCardObject.setIsHighlighted(isHighlighted);
+        //testCardObject.setCard(Card{ static_cast<CardSuit>(color), static_cast<CardRank>(rank) });
+        //testCardObject.setIsHidden(isHidden);
+        //testCardObject.setIsHighlighted(isHighlighted);
 
-        testChipStack.setAmount(amount);
+        //testChipStack.setAmount(amount);
+        playerSlot.setHasCards(isHidden);
+        playerSlot.setPlayerStackAmount(amount);
+        playerSlot.setPlayerBetStackAmount(amount);
 
         drawDatas.clear();
-        testChipStack.appendSprites(drawDatas);
-        testCardObject.appendSprites(drawDatas);
+        //testChipStack.appendSprites(drawDatas);
+        //testCardObject.appendSprites(drawDatas);
+        drawDatas.push_back(testSlotFrame);
+        playerSlot.appendSprites(drawDatas);
 
         for (const auto& d : drawDatas)
         {

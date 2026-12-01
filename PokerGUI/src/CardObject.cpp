@@ -14,6 +14,7 @@ using namespace GUIConstants::SpriteConstants;
 namespace {
 	/**
 	* @brief Helper function that gets UVRect from the atlas of the desired card
+	* @details If CardSuit is None then it will always be hidden
 	* @param card which card's UVRect we want
 	* @param isHidden should the UVRect be of the hidden card
 	* @return glm::vec4 of mapped UVRect for the desired card
@@ -41,7 +42,8 @@ namespace {
 				row = SPADES_SUIT_ROW_IN_ATLAS;
 				break;
 			default:
-				assert(false);
+				column = CARD_BACK_COLUMN_IN_ATLAS;
+				row = CARD_BACK_ROW_IN_ATLAS;
 				break;
 			}
 		}

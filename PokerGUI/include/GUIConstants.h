@@ -166,4 +166,103 @@ namespace GUIConstants
 
 		inline constexpr int MAX_CHIPS_PER_PLAYER{ (FRONT_COLUMN_MAX_COUNT + BACK_COLUMN_MAX_COUNT) * MAX_CHIPS_IN_COLUMN };
 	}
+
+	namespace TableSlot
+	{
+		// slot box dimensions (nick + chip counter + cards), base position is a center of this box
+		inline constexpr int WIDTH{ 100 };
+		inline constexpr int HEIGHT{ 88 };
+
+		
+		// virtual dimensions (with Y increases from down edge to up), index 0 is local player, the order follows a clockwise direction
+		inline constexpr std::array<glm::vec2, 8> CENTERS_OF_SLOTS
+		{
+			glm::vec2(187,48),
+			glm::vec2(54,120),
+			glm::vec2(54,240),
+			glm::vec2(187,312),
+			glm::vec2(320,312),
+			glm::vec2(453,312),
+			glm::vec2(586, 240),
+			glm::vec2(586,120)
+		};
+
+		// row index  = number of players - 2, only N first elements should be used
+		inline constexpr std::array<std::array<int, 8>, 7> INDICES_FOR_N_PLAYERS
+		{
+			std::array<int, 8>{0,4, -1, -1 ,-1 ,-1 ,-1 ,-1 },
+			std::array<int, 8>{0,2,6, -1 ,-1 ,-1 ,-1 ,-1},
+			std::array<int, 8>{0,2,4,6,-1 ,-1 ,-1, -1 },
+			std::array<int, 8>{0,1,3,5,7,-1 ,-1 ,-1 },
+			std::array<int, 8>{0,1,2,4,6,7, -1 ,-1},
+			std::array<int, 8>{0,1,2,3,5,6,7,-1},
+			std::array<int, 8>{0,1,2,3,4,5,6,7}
+		};
+
+		// space from slot edge and between text and cards
+		inline constexpr int MARGIN{ 2 };
+
+		// text height in virtual px
+		inline constexpr int TEXT_HEIGHT{ 10 };
+
+		// card number 1 or 2 and returns absolute position (slot center + offset)
+		inline constexpr glm::vec2 getCardCenter(glm::vec2 centerOfSlot, int cardNumber)
+		{
+			assert(cardNumber > 0 && cardNumber < 3);
+			centerOfSlot.y -= HEIGHT / 2;
+			centerOfSlot.y += MARGIN;
+			centerOfSlot.y += SpriteConstants::CARD_VISIBLE_HEIGHT / 2;
+			if (cardNumber == 1)
+			{
+				centerOfSlot.x -= WIDTH / 2;
+				centerOfSlot.x += MARGIN;
+				centerOfSlot.x += SpriteConstants::CARD_VISIBLE_WIDTH / 2;
+			}
+			else if (cardNumber == 2)
+			{
+				centerOfSlot.x += WIDTH / 2;
+				centerOfSlot.x -= MARGIN;
+				centerOfSlot.x -= SpriteConstants::CARD_VISIBLE_WIDTH / 2;
+			}
+			return centerOfSlot;
+		}
+
+		// returns center of text line first line is nickname, top left of line is calculated using CalcTextSize
+		inline constexpr glm::vec2 getTextAnchor(glm::vec2 centerOfSlot, int lineNumber)
+		{
+			assert(lineNumber > 0);
+			centerOfSlot.y += HEIGHT / 2;
+			centerOfSlot.y -= MARGIN;
+			centerOfSlot.y -= TEXT_HEIGHT / 2;
+			centerOfSlot.y -= (lineNumber - 1) * (MARGIN + TEXT_HEIGHT);
+			return centerOfSlot;
+		}
+
+		// place to which chip stacks and bets are headed towards
+		inline constexpr glm::vec2 CENTER_OF_TABLE(VirtualResolution::WIDTH / 2, VirtualResolution::HEIGHT / 2);
+
+
+		namespace Chipstacks
+		{
+			// box of maximum stack (all possible chips in a ChipStack + shadows), front chips are not counted for X since they are placed in between back chips
+			inline constexpr float STACK_BOX_WIDTH{(Chips::BACK_COLUMN_MAX_COUNT * SpriteConstants::CHIP_WIDTH_FROM_TEXTURE)
+				+ ((Chips::BACK_COLUMN_MAX_COUNT - 1) * Chips::COLUMN_GAP 
+					+ SpriteConstants::SHADOW_X_OFFSET)};
+			inline constexpr float STACK_BOX_HEIGHT{(SpriteConstants::CHIP_HEIGHT_FROM_TEXTURE +
+				(Chips::STACK_STEP * (Chips::MAX_CHIPS_IN_COLUMN-1))
+				+ Chips::FRONT_ROW_PIXEL_OFFSET
+				- SpriteConstants::SHADOW_Y_OFFSET)};
+
+			// edges relative to ChipStack position
+			inline constexpr float LEFT_EDGE_OFFSET{-SpriteConstants::CHIP_WIDTH_FROM_TEXTURE/2};
+			inline constexpr float BOTTOM_EDGE_OFFSET{ -Chips::FRONT_ROW_PIXEL_OFFSET - (SpriteConstants::CHIP_HEIGHT_FROM_TEXTURE / 2) + SpriteConstants::SHADOW_Y_OFFSET };
+
+			// is used for getting center of ChipStack box (since position there is from bottom chip from back leftmost row), ChipStack position = center of the box - offset
+			inline constexpr glm::vec2 STACK_BOX_CENTER_OFFSET{ glm::vec2(LEFT_EDGE_OFFSET + (STACK_BOX_WIDTH / 2), 
+				BOTTOM_EDGE_OFFSET + (STACK_BOX_HEIGHT / 2)) };
+
+			// gap in px between player chips and player bet
+			inline constexpr int STACK_BOX_GAP{ 4 };
+		}
+	}
 }
