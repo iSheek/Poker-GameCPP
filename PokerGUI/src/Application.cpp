@@ -166,7 +166,7 @@ void Application::startRenderLoop()
     SpriteDrawData testChip
     {
         .texture = chipTex,
-        .position = glm::vec2(150.0f, 120.0f),
+        .position = glm::round(GUIConstants::TableSlot::POT_STACK_CENTER - GUIConstants::TableSlot::Chipstacks::STACK_BOX_CENTER_OFFSET),
         .size = glm::vec2(16.0f, 14.0f),
         .rotation = testRotation,
         .UVrect = glm::vec4(0.0f, 0.0f, 1.0f, 1.0f)
@@ -187,6 +187,8 @@ void Application::startRenderLoop()
     int amount{ 1000 };
 
     ChipStack testChipStack{ testChip, 5000 };
+
+
     CardObject testCardObject{ testCard, Card{ CardSuit::HEARTS, CardRank::ACE }, frame };
 
     GameSettings testSettings{
@@ -205,9 +207,6 @@ void Application::startRenderLoop()
 
     glm::vec2 testPositionSlot{GUIConstants::TableSlot::CENTERS_OF_SLOTS[0]};
 
-    PlayerSlot playerSlot{ testPositionSlot, "TESTNICK", resourceManager.getTextureRef(TextureNames::CHIP_TEXTURE),
-        resourceManager.getTextureRef(TextureNames::CARDS_ATLAS), 
-        resourceManager.getTextureRef(TextureNames::CARD_FRAME)};
 
     SpriteDrawData testSlotFrame
     {
@@ -218,6 +217,28 @@ void Application::startRenderLoop()
         .UVrect = glm::vec4(0.0f, 0.0f, 1.0f, 1.0f),
         .multiplier = glm::vec4(1.0f, 0.0f, 0.0f, 0.4f)
     };
+
+
+    std::vector<PlayerSlot> TESTPLAYERSLOTS{};
+
+    for (const auto& p : GUIConstants::TableSlot::CENTERS_OF_SLOTS)
+    {
+        TESTPLAYERSLOTS.emplace_back(p, "TESTNICK", chipTex, pokerAtlas, frame);
+    }
+    //PlayerSlot playerSlot{ testPositionSlot, "TESTNICK", resourceManager.getTextureRef(TextureNames::CHIP_TEXTURE),
+    //    resourceManager.getTextureRef(TextureNames::CARDS_ATLAS), 
+    //    resourceManager.getTextureRef(TextureNames::CARD_FRAME)};
+
+    std::vector<CardObject> TESTCOMMUNITYCARDS{};
+
+    for (int i = 0; i < 5; i++)
+    {
+        glm::vec2 pos{ 320 + ((i - 2) * (42 + 4)), 180 };
+        SpriteDrawData testCARDPOS{ testCard };
+        testCARDPOS.position = pos;
+        TESTCOMMUNITYCARDS.emplace_back(testCARDPOS, Card{}, frame);
+    }
+
 
     // render loop
     // -----------
@@ -313,15 +334,27 @@ void Application::startRenderLoop()
         //testCardObject.setIsHighlighted(isHighlighted);
 
         //testChipStack.setAmount(amount);
-        playerSlot.setHasCards(isHidden);
-        playerSlot.setPlayerStackAmount(amount);
-        playerSlot.setPlayerBetStackAmount(amount);
-
+        for (auto& playerSlot : TESTPLAYERSLOTS)
+        {
+            playerSlot.setHasCards(isHidden);
+            playerSlot.setPlayerBetStackAmount(amount);
+        }
         drawDatas.clear();
         //testChipStack.appendSprites(drawDatas);
         //testCardObject.appendSprites(drawDatas);
         drawDatas.push_back(testSlotFrame);
-        playerSlot.appendSprites(drawDatas);
+
+        for (auto& playerSlot : TESTPLAYERSLOTS)
+        {
+            playerSlot.appendSprites(drawDatas);
+        }
+        
+        for (auto& card : TESTCOMMUNITYCARDS)
+        {
+            card.appendSprites(drawDatas);
+        }
+
+        testChipStack.appendSprites(drawDatas);
 
         for (const auto& d : drawDatas)
         {
