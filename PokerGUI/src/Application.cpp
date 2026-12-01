@@ -7,6 +7,7 @@
 #include "GUIConstants.h"
 
 #include "ActionFormatter.h"
+#include "BettingRules.h"
 #include "CardFormatter.h"
 #include "GameEndStatusFormatter.h"
 #include "SceneObject.h"
@@ -187,7 +188,19 @@ void Application::startRenderLoop()
     ChipStack testChipStack{ testChip, 5000 };
     CardObject testCardObject{ testCard, Card{ CardSuit::HEARTS, CardRank::ACE }, frame };
 
+    GameSettings testSettings{
+        .isMultiplayer{false },
+        .isHost{true},
+        .nickname{"TESTGUI"},
+        .ipAddress{"127.0.0.1"},
+        .port{1234},
+        .startingChips{3000},
+        .playerCount{3}
+    };
 
+    startGame(testSettings);
+
+    int valueToRaise{};
 
 
     // render loop
@@ -206,9 +219,62 @@ void Application::startRenderLoop()
         // -----
         processInput();
 
+
+        receiveEvent();
         // TODO DELETE THIS AFTER CREATING OWN INTERFACE
         //if (show_demo_window)
         //    ImGui::ShowDemoWindow(&show_demo_window);
+
+        ImGui::Begin("DEBUGLOG");
+        ImGui::BeginChild("LOGSCROLL");
+        for (const auto& line : eventLog) ImGui::TextUnformatted(line.c_str());
+        if (ImGui::GetScrollY() >= ImGui::GetScrollMaxY()) ImGui::SetScrollHereY(1.0f);
+        ImGui::EndChild();
+        ImGui::End();
+
+        ImGui::Begin("ACTIONS");
+        if (actionRequest.has_value())
+        {
+            auto options{ BettingRules::getPossibleOptions(actionRequest.value().tableState, actionRequest.value().playerState) };
+
+            if (std::find(options.actions.begin(), options.actions.end(), ActionType::RAISE) != options.actions.end())
+            {
+                valueToRaise = std::clamp(valueToRaise, options.minRaiseTo, options.maxRaiseTo);
+                ImGui::SliderInt("RAISE TO:", &valueToRaise, options.minRaiseTo, options.maxRaiseTo);
+            }
+
+            for (const auto& action : options.actions )
+            {
+                if (ImGui::Button(ActionFormatter::getStringFromAction(action).c_str()))
+                {
+                    PlayerAction playerAction{};
+                    switch (action)
+                    {
+                    case ActionType::CALL:
+                    case ActionType::CHECK:
+                    case ActionType::FOLD:
+                        playerAction.actionType = action;
+                        playerAction.amount = 0;
+                        break;
+                    case ActionType::RAISE:
+                        playerAction.actionType = action;
+                        playerAction.amount = valueToRaise;
+                        break;
+                    case ActionType::NONE:
+                    default:
+                        assert(false);
+                        break;
+                    }
+
+                    actionRequest.value().actionPromise.set_value(playerAction);
+                    actionRequest.reset();
+                    break;
+                }
+            }
+
+            
+        }
+        ImGui::End();
 
         ImGui::Begin("TESTSCREEN");
         ImGui::SliderInt("Rank", &rank, 1, 13);
