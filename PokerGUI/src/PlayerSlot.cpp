@@ -93,7 +93,7 @@ namespace
 	* @param slotCenter center of the box for slot
 	* @return Unrounded center position of the stack
 	*/
-	glm::vec2 getStackCenter(glm::vec2 slotCenter)
+	glm::vec2 getBetStackCenter(glm::vec2 slotCenter)
 	{
 		glm::vec2 dir{ getDirectionToTableCenter(slotCenter) };
 
@@ -142,7 +142,7 @@ namespace
 
 PlayerSlot::PlayerSlot(glm::vec2 basePosition, const std::string& nickname, const Texture& chipTexture, const Texture& cardTexture, const Texture& cardFrameTexture) :
 	nickname(nickname), baseTablePosition(basePosition),
-	playerBetStack{ getDrawData(chipTexture, getStackCenter(basePosition)),0 },
+	playerBetStack{ getDrawData(chipTexture, getBetStackCenter(basePosition)),0 },
 	playerCards{
 	CardObject{ buildPlayerCardDrawData(cardTexture, basePosition, 1), Card{}, cardFrameTexture },
 	CardObject{ buildPlayerCardDrawData(cardTexture, basePosition, 2), Card{}, cardFrameTexture } } 
@@ -150,12 +150,22 @@ PlayerSlot::PlayerSlot(glm::vec2 basePosition, const std::string& nickname, cons
 
 void PlayerSlot::appendSprites(std::vector<SpriteDrawData>& allSpritesData) const
 {
+	if (isOutOfGame) return;
+
 	playerBetStack.appendSprites(allSpritesData);
-	if (hasCards)
+	if (hasCards && !hasFolded)
 	{
 		for (const auto& c : playerCards)
 		{
 			c.appendSprites(allSpritesData);
 		}
 	}
+}
+
+void PlayerSlot::updateSlot(const PublicPlayerInfo& playerInfo)
+{
+	assert(nickname == playerInfo.name);
+	playerBetStack.setAmount(playerInfo.currentBet);
+	hasFolded = playerInfo.hasFolded;
+	chipsAmount = playerInfo.chips;
 }

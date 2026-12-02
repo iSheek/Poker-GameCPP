@@ -9,6 +9,7 @@
 #include "ChipStack.h"
 #include "CardObject.h"
 #include "Texture.h"
+#include "PublicPlayerInfo.h"
 
 #include <glm/glm.hpp>
 #include <string>
@@ -22,6 +23,7 @@ class PlayerSlot
 private:
 	std::string nickname{};						///< nickname of the player
 	glm::vec2 baseTablePosition{};				///< base position from which every player's sprite will be calculated
+	int chipsAmount{};							///< player's current owned chips
 	ChipStack playerBetStack;					///< player's current bet stack
 	std::array<CardObject, 2> playerCards;		///< player's cards
 
@@ -58,4 +60,38 @@ public:
 		this->hasCards = hasCards;
 	}
 	// ====================================
+
+	/**
+	* @brief Method that gets info from PublicPlayerInfo and puts its data into this object
+	* @param playerInfo PublicPlayerInfo object containing all visible info for the player
+	*/
+	void updateSlot(const PublicPlayerInfo& playerInfo);
+
+
+	/**
+	* @brief Setter of isOutOfGame
+	* @param isOut true/false if player is out of the game
+	*/
+	void setOutOfGame(bool isOut)
+	{
+		isOutOfGame = isOut;
+	}
+
+	/**
+	* @brief Getter of nickname
+	* @return const reference of the nickname
+	*/
+	const std::string& getNickname() const
+	{
+		return nickname;
+	}
+
+	/**
+	* @brief Getter of current chips
+	* @return amount of player's chips
+	*/
+	int getChipsAmount() const
+	{
+		return chipsAmount;
+	}
 };
