@@ -16,17 +16,16 @@
 
 constexpr int smallestChip = 10;
 
-constexpr auto BOT_NAMES_FILE = "bot_names.txt";
 
-BotPlayerLogic::BotPlayerLogic(int startingChips) : PlayerLogicParent(startingChips), gen(rd())
+BotPlayerLogic::BotPlayerLogic(const std::string& botName, int startingChips) : PlayerLogicParent(startingChips), gen(rd())
 {
 	std::uniform_int_distribution<> dist(1, 10);
 	this->aggressiveLevel = dist(gen);
 
-    this->setPlayerName(getRandomNameFromFile()); 
+    this->setPlayerName(botName);
 }
 
-BotPlayerLogic::BotPlayerLogic(int startingChips, int aggressiveLevel) : PlayerLogicParent(startingChips), gen(rd())
+BotPlayerLogic::BotPlayerLogic(const std::string& botName, int startingChips, int aggressiveLevel) : PlayerLogicParent(startingChips), gen(rd())
 {
 	if (aggressiveLevel > 0 && aggressiveLevel < 11)
 	{
@@ -39,7 +38,7 @@ BotPlayerLogic::BotPlayerLogic(int startingChips, int aggressiveLevel) : PlayerL
 		this->aggressiveLevel = dist(gen);
 	}
 
-    this->setPlayerName(getRandomNameFromFile());
+    this->setPlayerName(botName);
 }
 
 
@@ -158,41 +157,3 @@ PlayerAction BotPlayerLogic::makeDecision(const TableState& state)
     return toReturn;
 }
 
-
-std::string BotPlayerLogic::getRandomNameFromFile()
-{
-    std::filesystem::path dataPath = std::filesystem::current_path() / "data" / BOT_NAMES_FILE;
-
-    std::ifstream inputFile;
-
-    inputFile.open(dataPath);
-
-    if (!inputFile.is_open()) throw std::runtime_error("ERROR FILE WITH BOT NAMES WASN'T OPENED");
-
-    std::string line;
-
-    std::vector<std::string> names;
-
-    while (std::getline(inputFile, line))
-    {
-        // remove blank spaces
-        std::string::iterator end_pos = std::remove(line.begin(), line.end(), ' ');
-        line.erase(end_pos, line.end());
-
-        names.push_back(line);
-    }
-
-    inputFile.close();
-
-    if (!names.empty())
-    {
-
-        std::uniform_int_distribution<size_t> dist(0, names.size() - 1);
-
-        size_t randomIndex = dist(gen);
-
-        return "BOT " + names[randomIndex];
-    }
-
-    return "BOT ???";
-}
