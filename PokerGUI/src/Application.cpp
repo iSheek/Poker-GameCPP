@@ -26,6 +26,9 @@ namespace {
     {
         std::vector<std::string>& eventLogRef;
         std::optional<ActionRequestEvent>& actionRequestRef;
+        std::optional<TableView>& tableViewRef;
+        const ResourceManager& resourceManagerRef;
+        const std::string& localNicknameRef;
 
         void operator()(const TableStateEvent& event)
         {
@@ -35,6 +38,13 @@ namespace {
             toPush += " CURRENT POT: ";
             toPush += std::to_string(event.tableState.currentPot);
             eventLogRef.push_back(toPush);
+
+            if (!tableViewRef.has_value())
+            {
+                tableViewRef.emplace(event.publicPlayersInfo, localNicknameRef, 
+                    resourceManagerRef.getTextureRef(TextureNames::CHIP_TEXTURE), resourceManagerRef.getTextureRef(TextureNames::CARDS_ATLAS), resourceManagerRef.getTextureRef(TextureNames::CARD_FRAME));
+            }
+            tableViewRef.value().update(event.tableState, event.publicPlayersInfo);
         }
         void operator()(const PlayerActionEvent& event)
         {
@@ -59,6 +69,11 @@ namespace {
                 }
             }
             eventLogRef.push_back(toPush);
+
+            if (tableViewRef.has_value())
+            {
+                tableViewRef.value().endDeal();
+            }
         }
         void operator()(const CommunityCardDealtEvent& event)
         {
@@ -86,6 +101,11 @@ namespace {
             toPush += "YOUR CHIPS: " + std::to_string(event.playerState.currentChips);
             toPush += " YOUR CURRENT BET: " + std::to_string(event.playerState.currentBet);
             eventLogRef.push_back(toPush);
+
+            if (tableViewRef.has_value())
+            {
+                tableViewRef.value().setLocalPlayerCards(event.playerState.playersCards);
+            }
             actionRequestRef = std::move(event);
         }
     };
@@ -99,6 +119,8 @@ void Application::processInput()
 
 void Application::startGame(const GameSettings& gameSettings)
 {
+    localPlayerNick = gameSettings.nickname;
+    tableView.reset();
     jThread = std::jthread([this, gameSettings](std::stop_token stopToken) {
         try {
             std::shared_ptr<IPlayerChannel> playerChannel{ std::make_shared<GUIPlayerChannel>(eventQueue, stopToken) };
@@ -129,7 +151,10 @@ void Application::receiveEvent()
     EventVisitor visitor
     {
         .eventLogRef = eventLog,
-        .actionRequestRef = actionRequest
+        .actionRequestRef = actionRequest,
+        .tableViewRef = tableView,
+        .resourceManagerRef = resourceManager,
+        .localNicknameRef = localPlayerNick
     };
 
     std::visit(visitor, retrievedEvent.value());
@@ -198,7 +223,7 @@ void Application::startRenderLoop()
         .ipAddress{"127.0.0.1"},
         .port{1234},
         .startingChips{3000},
-        .playerCount{3}
+        .playerCount{8}
     };
 
     startGame(testSettings);
@@ -334,15 +359,17 @@ void Application::startRenderLoop()
         //testCardObject.setIsHighlighted(isHighlighted);
 
         //testChipStack.setAmount(amount);
-        for (auto& playerSlot : TESTPLAYERSLOTS)
-        {
-            playerSlot.setHasCards(isHidden);
-            playerSlot.setPlayerBetStackAmount(amount);
-        }
+        //for (auto& playerSlot : TESTPLAYERSLOTS)
+        //{
+        //    playerSlot.setHasCards(isHidden);
+        //    playerSlot.setPlayerBetStackAmount(amount);
+        //}
         drawDatas.clear();
+
         //testChipStack.appendSprites(drawDatas);
         //testCardObject.appendSprites(drawDatas);
-        drawDatas.push_back(testSlotFrame);
+
+        /*drawDatas.push_back(testSlotFrame);
 
         for (auto& playerSlot : TESTPLAYERSLOTS)
         {
@@ -354,7 +381,12 @@ void Application::startRenderLoop()
             card.appendSprites(drawDatas);
         }
 
-        testChipStack.appendSprites(drawDatas);
+        testChipStack.appendSprites(drawDatas);*/
+
+        if (tableView.has_value())
+        {
+            tableView.value().appendSprites(drawDatas);
+        }
 
         for (const auto& d : drawDatas)
         {

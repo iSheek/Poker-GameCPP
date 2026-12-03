@@ -12,6 +12,7 @@
 #include "Framebuffer.h"
 #include "EventQueue.h"
 #include "GameSettings.h"
+#include "TableView.h"
 #include <thread>
 
  /**
@@ -25,8 +26,13 @@ private:
     AppWindow appWindow{};                              ///< object managing the window
     ImGuiLayer imGuiLayer{ appWindow };                 ///< object managing ImGuiLayer
     Framebuffer customFramebuffer{};                    ///< object managing custom framebuffer that puts image from virtual resolution into window's resolution
+
     ResourceManager resourceManager{};                  ///< object managing resources - created after ImGuiLayer since OpenGL resources has to be destroyed before context is destroyed
     SpriteRenderer spriteRenderer;                      ///< object responsible for drawing sprites, it has to be created after resourceManager since he needs exisiting ShaderProgram
+    
+    std::optional<TableView> tableView{};
+    std::string localPlayerNick{};
+
     EventQueue eventQueue{};                            ///< object responsible for queue of events, used in communication between rendering and receiving data
     std::optional<ActionRequestEvent> actionRequest{};  ///< space for pending request for action
     std::jthread jThread{};                             ///< seperate thread

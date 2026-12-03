@@ -159,6 +159,7 @@
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\TableView.cpp" />
     <ClCompile Include="src\Application.cpp" />
     <ClCompile Include="src\AppWindow.cpp" />
     <ClCompile Include="src\CardObject.cpp" />
@@ -191,6 +192,7 @@
     <ClInclude Include="include\SceneObject.h" />
     <ClInclude Include="include\ShaderProgram.h" />
     <ClInclude Include="include\SpriteRenderer.h" />
+    <ClInclude Include="include\TableView.h" />
     <ClInclude Include="include\Texture.h" />
     <ClInclude Include="third_party\glad\glad.h" />
     <ClInclude Include="third_party\KHR\khrplatform.h" />

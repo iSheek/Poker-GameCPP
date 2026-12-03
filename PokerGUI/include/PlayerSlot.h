@@ -54,12 +54,26 @@ public:
 	{
 		this->playerBetStack.setAmount(amount);
 	}
+	// =====================================
 
-	void setHasCards(bool hasCards)
+	void giveCardBacks()
 	{
-		this->hasCards = hasCards;
+		playerCards[0].setCard(Card{});
+		playerCards[1].setCard(Card{});
+		hasCards = true;
 	}
-	// ====================================
+
+	void setRealCards(const std::array<Card, 2>& cards)
+	{
+		playerCards[0].setCard(cards[0]);
+		playerCards[1].setCard(cards[1]);
+		hasCards = true;
+	}
+
+	void clearCards()
+	{
+		hasCards = false;
+	}
 
 	/**
 	* @brief Method that gets info from PublicPlayerInfo and puts its data into this object

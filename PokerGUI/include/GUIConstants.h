@@ -15,6 +15,10 @@ namespace GUIConstants
 
 	inline constexpr ImVec4 TABLE_COLOR{ ImVec4(0.207f, 0.395f, 0.3f, 1.00f) };
 
+	inline constexpr int MIN_PLAYERS{ 2 };
+	inline constexpr int MAX_PLAYERS{ 8 };
+	static_assert(MIN_PLAYERS <= MAX_PLAYERS);
+
 	/**
 	* @brief shader names for ResourceManager
 	*/

@@ -9,6 +9,18 @@
 #include "SpriteRenderer.h"
 #include "cards/Cards.h"
 
+namespace CardObjectUtils
+{
+	/**
+	* @brief Helper function that builds and returns SpriteDrawData of the card
+	* @param textureAtlas atlas of the card's textures
+	* @param position of the card
+	* @return SpriteDrawData object of the card with calculated position
+	*/
+	SpriteDrawData buildCardDrawData(const Texture& textureAtlas, glm::vec2 position);
+
+}
+
 /**
 * @brief Class representing a single card in the scene
 */
@@ -67,7 +79,6 @@ public:
 
 
 
-	//TODO DELETE
 	void setCard(const Card& card)
 	{
 		this->card = card;

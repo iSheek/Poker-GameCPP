@@ -98,3 +98,16 @@ void CardObject::appendSprites(std::vector<SpriteDrawData>& allSpritesData) cons
 	allSpritesData.push_back(cardData);
 
 }
+
+SpriteDrawData CardObjectUtils::buildCardDrawData(const Texture& textureAtlas, glm::vec2 position)
+{
+	using namespace GUIConstants;
+	return SpriteDrawData
+	{
+		.texture = textureAtlas,
+		.position = position,
+		.size = glm::vec2(SpriteConstants::CARD_CELL_WIDTH, SpriteConstants::CARD_CELL_HEIGHT),
+		.rotation = 0.0f,
+		.UVrect = glm::vec4(0.0f, 0.0f, 1.0f, 1.0f)
+	};
+}
