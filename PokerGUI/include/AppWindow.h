@@ -7,7 +7,7 @@
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
-
+#include <glm/glm.hpp>
 
 /**
 * @brief Class managing app's window
@@ -20,6 +20,9 @@ private:
 	GLFWwindow* window{};       ///< raw pointer to GLFW window
     float mainScale{};          ///< content scale of the monitor
 
+    glm::ivec2 xyWindowPos{};   ///< window position before fullscreen
+    glm::ivec2 windowSize{};    ///< window size before fullscreen
+
     /**
     * @brief Method for initializing GLFW
     */
@@ -28,7 +31,18 @@ private:
     /**
     * @brief Method for initializing GLAD
     */
-    void initGLAD();            
+    void initGLAD();     
+
+
+    /**
+    * @brief Helper method that saves window location and size and makes window go fullscreen
+    */
+    void setFullscreen();
+
+    /**
+    * @brief Helper method that makes window go windowed mode
+    */
+    void goWindowed();
 public:
     /**
     * @brief Main constructor that initializes everything
@@ -82,4 +96,18 @@ public:
         return mainScale;
     }
 
+    /**
+    * @brief Method that changes from windowed mode to fullscreen or from fullscreen to windowed mode
+    */
+    void switchScreenMode()
+    {
+        if (glfwGetWindowMonitor(window))
+        {
+            goWindowed();
+        }
+        else
+        {
+            setFullscreen();
+        }
+    }
 };

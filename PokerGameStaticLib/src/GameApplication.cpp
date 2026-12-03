@@ -13,10 +13,106 @@
 #include "ClientNetworkManager.h"
 #include "ServerManager.h"
 #include "boost/asio.hpp"
+#include <random>
+#include <algorithm>
+#include <cctype>
+#include <filesystem>
 #include <chrono>
 #include <iostream>
 #include <thread>
 #include <memory>
+#include <fstream>
+#include <sstream>
+#include <unordered_set>
+
+namespace
+{
+	constexpr auto BOT_NAMES_FILE = "bot_names.txt";
+
+	/**
+	* @brief Helper function that get vector of all bots' names that will be used
+	* @details It reads from a file (BOT_NAMES_FILE) names, normalizes them, skips empty and duplicates,
+	* if there is more bots than names then it repeats the name with next number, if there is no nicknames then it uses "PLAYER", adds BOT before every name
+	* @throws std::runtime_error when there is no file
+	* @param botCount amount of bots
+	* @param dirPath path of directory where .exe is
+	* @return vector containing names of the bots
+	*/
+	std::vector<std::string> getBotsNames(int botCount, const std::filesystem::path& dirPath)
+	{
+		assert(botCount >= 0);
+
+		std::ifstream botFile{};
+		botFile.open(dirPath / BOT_NAMES_FILE);
+		if (!botFile)
+		{
+			throw std::runtime_error("ERROR BOT NAMES FILE NOT OPENED!");
+		}
+
+		std::string line{};
+		std::unordered_set<std::string> namesSet{};
+		while (std::getline(botFile, line))
+		{
+			for (auto& c : line)
+			{	
+				int asciiValue{ static_cast<int>(c) };
+				if ((asciiValue >= static_cast<int>('A') && asciiValue <= static_cast<int>('Z')) || (asciiValue >= static_cast<int>('a') && asciiValue <= static_cast<int>('z')))
+				{
+					c = std::toupper(static_cast<unsigned char>(c));
+				}
+				else c = ' ';
+			}
+
+			std::string correctName{};
+			for (const auto& c : line)
+			{
+				if (c != ' ')
+				{
+					correctName.push_back(c);
+				}
+			}
+			if(!correctName.empty()) namesSet.insert(correctName);
+		}
+
+		if (namesSet.empty())
+		{
+			namesSet.insert("PLAYER");
+		}
+
+		std::vector<std::string> toReturn{};
+		toReturn.insert(toReturn.end(), namesSet.begin(), namesSet.end());
+
+		if (namesSet.size() < botCount)
+		{
+			std::vector<std::string> additionalNames{};
+			auto it{namesSet.begin()};
+			int i{ 2 };
+			while (additionalNames.size() + namesSet.size() < botCount)
+			{
+				additionalNames.push_back((*it++ + std::to_string(i)));
+				if (it == namesSet.end())
+				{
+					it = namesSet.begin();
+					i += 1;
+				}
+			}
+			toReturn.insert(toReturn.end(), additionalNames.begin(), additionalNames.end());
+		}
+
+		for (auto& name : toReturn )
+		{
+			name = "BOT " + name;
+		}
+
+		std::random_device rd;
+		std::mt19937 gen(rd());
+
+		std::shuffle(toReturn.begin(), toReturn.end(), gen);
+		toReturn.resize(botCount);
+		return toReturn;
+
+	}
+}
 
 
 GameEndStatus GameApplication::startSingleplayer()
@@ -27,9 +123,11 @@ GameEndStatus GameApplication::startSingleplayer()
 	mainPlayer->setPlayerName(this->playerName);
 	manager.addPlayer(mainPlayer);
 
+	auto botNames{ getBotsNames(playerCount - 1, std::filesystem::current_path() / "data") };
+
 	for (int i = 0; i < (playerCount-1); ++i)
 	{
-		auto bot = std::make_shared<BotPlayerLogic>(this->startingChips);
+		auto bot = std::make_shared<BotPlayerLogic>(botNames[i], this->startingChips);
 		manager.addPlayer(bot);
 	}
 

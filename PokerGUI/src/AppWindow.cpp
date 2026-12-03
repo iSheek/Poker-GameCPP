@@ -57,3 +57,18 @@ void AppWindow::initGLAD()
         throw std::runtime_error("Failed to initialize GLAD");
     }
 }
+
+void AppWindow::setFullscreen()
+{
+    glfwGetWindowPos(window, &xyWindowPos.x, &xyWindowPos.y);
+    glfwGetWindowSize(window, &windowSize.x, &windowSize.y);
+    auto monitor = glfwGetPrimaryMonitor();
+    auto monitorMode = glfwGetVideoMode(monitor);
+    assert(monitorMode != nullptr);
+    glfwSetWindowMonitor(window, monitor, 0, 0, monitorMode->width, monitorMode->height, monitorMode->refreshRate);
+}
+
+void AppWindow::goWindowed()
+{
+    glfwSetWindowMonitor(window, nullptr, xyWindowPos.x, xyWindowPos.y, windowSize.x, windowSize.y, 0);
+}

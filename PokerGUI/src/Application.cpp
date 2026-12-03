@@ -114,7 +114,15 @@ namespace {
 void Application::processInput()
 {   // TODO COMMA CLOSES WINDOW ONLY FOR TESTING
     if (glfwGetKey(appWindow.getWindowPtr(), GLFW_KEY_COMMA) == GLFW_PRESS)
+    {
         glfwSetWindowShouldClose(appWindow.getWindowPtr(), true);
+    }
+    
+    // TODO SET UP SO YOU DONT HAVE TO PRESS SO QUICKLY
+    if (glfwGetKey(appWindow.getWindowPtr(), GLFW_KEY_F11) == GLFW_PRESS)
+    {
+        appWindow.switchScreenMode();
+    }
 }
 
 void Application::startGame(const GameSettings& gameSettings)
