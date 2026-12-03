@@ -4,6 +4,7 @@
 */
 
 #include "PlayerSlot.h"
+#include "CardObject.h"
 
 #include "GUIConstants.h"
 
@@ -67,26 +68,6 @@ namespace
 		return position;
 	}
 
-	/**
-	* @brief Helper function that gets SpriteDrawData of the chipTexture with rounded center of the box
-	* @param chipTexture texture of the chip
-	* @param boxCenter center of the bet stack box or chip stack box
-	* @return SpriteDrawData of the chip with rounded center
-	*/
-	SpriteDrawData getDrawData(const Texture& chipTexture, glm::vec2 boxCenter)
-	{
-		glm::vec2 position{ glm::round(boxCenter - TableSlot::Chipstacks::STACK_BOX_CENTER_OFFSET) };
-		return SpriteDrawData
-		{
-			.texture = chipTexture,
-			.position = position,
-			.size = glm::vec2(SpriteConstants::CHIP_WIDTH_FROM_TEXTURE, SpriteConstants::CHIP_HEIGHT_FROM_TEXTURE),
-			.rotation = 0.0f,
-			.UVrect = glm::vec4(0.0f, 0.0f, 1.0f, 1.0f),
-			.multiplier = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f),
-			.useWhiteException = true
-		};
-	}
 
 	/**
 	* @brief Helper function that gets center of the stack
@@ -118,34 +99,15 @@ namespace
 	//	return nextCenter;
 	//}
 
-	/**
-	* @brief Helper function that builds and returns SpriteDrawData of the card
-	* @param textureAtlas atlas of the card's textures
-	* @param slotCenter center of the box for the player's cards
-	* @param cardNumber which card to get SpriteDrawData (either 1 or 2)
-	* @return SpriteDrawData object of the card with calculated position
-	*/
-	SpriteDrawData buildPlayerCardDrawData(const Texture& textureAtlas, glm::vec2 slotCenter, int cardNumber)
-	{
-		glm::vec2 position{ TableSlot::getCardCenter(slotCenter, cardNumber) };
 
-		return SpriteDrawData
-		{
-			.texture = textureAtlas,
-			.position = position,
-			.size = glm::vec2(SpriteConstants::CARD_CELL_WIDTH, SpriteConstants::CARD_CELL_HEIGHT),
-			.rotation = 0.0f,
-			.UVrect = glm::vec4(0.0f, 0.0f, 1.0f, 1.0f)
-		};
-	}
 }
 
 PlayerSlot::PlayerSlot(glm::vec2 basePosition, const std::string& nickname, const Texture& chipTexture, const Texture& cardTexture, const Texture& cardFrameTexture) :
 	nickname(nickname), baseTablePosition(basePosition),
-	playerBetStack{ getDrawData(chipTexture, getBetStackCenter(basePosition)),0 },
+	playerBetStack{ ChipStackUtils::buildChipStackDrawData(chipTexture, getBetStackCenter(basePosition)),0 },
 	playerCards{
-	CardObject{ buildPlayerCardDrawData(cardTexture, basePosition, 1), Card{}, cardFrameTexture },
-	CardObject{ buildPlayerCardDrawData(cardTexture, basePosition, 2), Card{}, cardFrameTexture } } 
+	CardObject{ CardObjectUtils::buildCardDrawData(cardTexture, TableSlot::getCardCenter(basePosition, 1)), Card{}, cardFrameTexture },
+	CardObject{ CardObjectUtils::buildCardDrawData(cardTexture, TableSlot::getCardCenter(basePosition, 2)), Card{}, cardFrameTexture } }
 {}
 
 void PlayerSlot::appendSprites(std::vector<SpriteDrawData>& allSpritesData) const

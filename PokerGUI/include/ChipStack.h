@@ -7,6 +7,18 @@
 
 #include "SceneObject.h"
 
+namespace ChipStackUtils
+{
+	/**
+	* @brief Helper function that gets SpriteDrawData of the chipTexture with rounded center of the box (inside it changes from boxCenter to ChipStack position)
+	* @param chipTexture texture of the chip
+	* @param boxCenter center of the bet stack box or chip stack box
+	* @return SpriteDrawData of the chip with rounded center
+	*/
+	SpriteDrawData buildChipStackDrawData(const Texture& chipTexture, glm::vec2 boxCenter);
+
+}
+
 /**
 * @brief Class representing stack of chips that represents an amount
 * @details spriteData.position represents back leftmost column of the chips
