@@ -309,6 +309,11 @@ void Application::startRenderLoop()
         //if (show_demo_window)
         //    ImGui::ShowDemoWindow(&show_demo_window);
 
+        int display_w, display_h;
+        glfwGetFramebufferSize(appWindow.getWindowPtr(), &display_w, &display_h);
+        auto layoutInfo{ customFramebuffer.computeViewportLayout(display_w, display_h) };
+
+
         ImGui::Begin("DEBUGLOG");
         ImGui::BeginChild("LOGSCROLL");
         for (const auto& line : eventLog) ImGui::TextUnformatted(line.c_str());
@@ -369,8 +374,6 @@ void Application::startRenderLoop()
         ImGui::SliderInt("Amount", &amount, 0, 6000);
         ImGui::End();
 
-        int display_w, display_h;
-        glfwGetFramebufferSize(appWindow.getWindowPtr(), &display_w, &display_h);
         customFramebuffer.drawToFramebuffer();
         //glViewport(0, 0, display_w, display_h);
         //glClearColor(clear_color.x * clear_color.w, clear_color.y * clear_color.w, clear_color.z * clear_color.w, clear_color.w);
@@ -415,7 +418,7 @@ void Application::startRenderLoop()
             spriteRenderer.draw(d);
         }
 
-        customFramebuffer.showInWindow(display_w, display_h);
+        customFramebuffer.showInWindow(layoutInfo);
 
         imGuiLayer.renderImGui();
 

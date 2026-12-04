@@ -5,6 +5,18 @@
  * @brief File containing declaration of Framebuffer class
  */
 
+#include <glm/glm.hpp>
+
+/**
+* @brief Struct containing info used for screen casting from virtual dimensions to window's dimensions
+*/
+struct ViewportLayout
+{
+	int scale{};							///< scale used for scaling virtual dimensions pixels
+	glm::ivec2 letterBoxOffset{};			///< offset used for putting an virtual dimensions into bigger window (in OpenGL y starts from the bottom)
+	glm::ivec2 windowSize{};				///< window size (x for width, y for height)
+};
+
 
 /**
 * @brief Class responsible for creating, allowing framebuffer to be drawn into virtual resolution and drawing it into window's resolution
@@ -51,10 +63,15 @@ public:
 	* @brief Shows rendered objects from virtual resolution scaled to window's resolution
 	* @details The image is centered and the image is scaled to the biggest integer multiple that fits in the window, 
 	* if the window size isn't proper multiple then there will be black bars, this method has to be called after drawing the scene but before rendering ImGui
-	* @param windowWidth width of the glfw window (using glfwGetFramebufferSize())
-	* @param windowHeight height of the glfw window (using glfwGetFramebufferSize())
+	* @param layout struct containing all info used in projecting from virtual dimension to the window's dimension
 	*/
-	void showInWindow(int windowWidth, int windowHeight);
+	void showInWindow(const ViewportLayout& layout);
 
-
+	/**
+	* @brief Method that calculates and returns a struct containing data used for projecting the virtual dimension into window's dimension
+	* @param windowWidth width of the window
+	* @param windowHeight height of the window
+	* @return ViewportLayout object containing info used for projecting dimensions
+	*/
+	ViewportLayout computeViewportLayout(int windowWidth, int windowHeight) const;
 };

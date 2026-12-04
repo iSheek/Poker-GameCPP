@@ -4,6 +4,7 @@
  */
 
 #include <glad/glad.h>
+#include <glm/glm.hpp>
 
 #include <algorithm>
 #include <stdexcept>
@@ -67,7 +68,7 @@ void Framebuffer::drawToFramebuffer()
 	glClear(GL_COLOR_BUFFER_BIT);
 }
 
-void Framebuffer::showInWindow(int windowWidth, int windowHeight)
+void Framebuffer::showInWindow(const ViewportLayout& layout)
 {
 	glBindFramebuffer(GL_READ_FRAMEBUFFER, FBO);
 	glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
@@ -75,6 +76,26 @@ void Framebuffer::showInWindow(int windowWidth, int windowHeight)
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 	glClear(GL_COLOR_BUFFER_BIT);
 
+
+	int dstRectWidth{ VirtualResolution::WIDTH * layout.scale };
+	int dstRectHeight{ VirtualResolution::HEIGHT * layout.scale };
+
+	glBlitFramebuffer(0, 0, VirtualResolution::WIDTH, VirtualResolution::HEIGHT, 
+		layout.letterBoxOffset.x, layout.letterBoxOffset.y, 
+		layout.letterBoxOffset.x + dstRectWidth, layout.letterBoxOffset.y + dstRectHeight, 
+		GL_COLOR_BUFFER_BIT, GL_NEAREST);
+
+	glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+	glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+	glViewport(0, 0, layout.windowSize.x, layout.windowSize.y);
+}
+
+ViewportLayout Framebuffer::computeViewportLayout(int windowWidth, int windowHeight) const
+{
+	ViewportLayout toReturn{};
 
 	int scale{ std::min(windowWidth / VirtualResolution::WIDTH, windowHeight / VirtualResolution::HEIGHT) };
 	scale = scale <= 0 ? 1 : scale;
@@ -85,12 +106,9 @@ void Framebuffer::showInWindow(int windowWidth, int windowHeight)
 	int dstX0{ (windowWidth - dstRectWidth) / 2 };
 	int dstY0{ (windowHeight - dstRectHeight) / 2 };
 
-	glBlitFramebuffer(0, 0, VirtualResolution::WIDTH, VirtualResolution::HEIGHT, dstX0, dstY0, dstX0 + dstRectWidth, dstY0 + dstRectHeight, GL_COLOR_BUFFER_BIT, GL_NEAREST);
-
-	glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
-	glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
-
-	glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
-	glViewport(0, 0, windowWidth, windowHeight);
+	toReturn.scale = scale;
+	toReturn.letterBoxOffset = glm::ivec2(dstX0, dstY0);
+	toReturn.windowSize = glm::ivec2(windowWidth, windowHeight);
+	
+	return toReturn;
 }
