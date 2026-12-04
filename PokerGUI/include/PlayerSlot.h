@@ -56,6 +56,9 @@ public:
 	}
 	// =====================================
 
+	/**
+	* @brief Method that gives player backs of the cards and sets up a flag that he has cards
+	*/
 	void giveCardBacks()
 	{
 		playerCards[0].setCard(Card{});
@@ -63,6 +66,10 @@ public:
 		hasCards = true;
 	}
 
+	/**
+	* @brief Setter of the cards for the player
+	* @param cards array of cards
+	*/
 	void setRealCards(const std::array<Card, 2>& cards)
 	{
 		playerCards[0].setCard(cards[0]);
@@ -70,6 +77,9 @@ public:
 		hasCards = true;
 	}
 
+	/**
+	* @brief Method that sets hasCards flag to false
+	*/
 	void clearCards()
 	{
 		hasCards = false;

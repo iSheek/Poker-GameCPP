@@ -78,7 +78,10 @@ public:
 	~CardObject() override = default;
 
 
-
+	/**
+	* @brief Setter of the card
+	* @param card the card it will be set to
+	*/
 	void setCard(const Card& card)
 	{
 		this->card = card;

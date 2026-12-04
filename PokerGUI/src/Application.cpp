@@ -29,6 +29,7 @@ namespace {
         std::optional<TableView>& tableViewRef;
         const ResourceManager& resourceManagerRef;
         const std::string& localNicknameRef;
+        double& pauseTimeRef;
 
         void operator()(const TableStateEvent& event)
         {
@@ -72,6 +73,12 @@ namespace {
 
             if (tableViewRef.has_value())
             {
+                if (!event.result.playersHands.empty())
+                {
+                    pauseTimeRef = Table::SHOWDOWN_PAUSE;
+                }
+                else pauseTimeRef = Table::NO_SHOWDOWN_PAUSE;
+                tableViewRef.value().showPlayersCardsForShowdown(event.result);
                 tableViewRef.value().endDeal();
             }
         }
@@ -162,7 +169,8 @@ void Application::receiveEvent()
         .actionRequestRef = actionRequest,
         .tableViewRef = tableView,
         .resourceManagerRef = resourceManager,
-        .localNicknameRef = localPlayerNick
+        .localNicknameRef = localPlayerNick,
+        .pauseTimeRef = pauseTime
     };
 
     std::visit(visitor, retrievedEvent.value());
@@ -289,8 +297,14 @@ void Application::startRenderLoop()
         // -----
         processInput();
 
-
-        receiveEvent();
+        if (pauseTime > 0)
+        {
+            pauseTime -= deltaTime;
+        }
+        else
+        {
+            receiveEvent();
+        }
         // TODO DELETE THIS AFTER CREATING OWN INTERFACE
         //if (show_demo_window)
         //    ImGui::ShowDemoWindow(&show_demo_window);

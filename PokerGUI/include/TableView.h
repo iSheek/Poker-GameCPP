@@ -8,6 +8,7 @@
 #include "ChipStack.h"
 #include "CardObject.h"
 #include "PublicPlayerInfo.h"
+#include "ShowdownResult.h"
 #include "PlayerSlot.h"
 #include "GUIConstants.h"
 #include "TableState.h"
@@ -25,7 +26,7 @@ class TableView
 private:
 	std::vector<PlayerSlot> playerSlots{};														///< vector containing all PlayerSlots objects
 	ChipStack potChipStack;																		///< object representing a stack of chips for the pot
-	std::array<CardObject, GUIConstants::TableSlot::COMMUNITY_CARDS_COUNT> communityCards;		///< array for community cards
+	std::array<CardObject, GUIConstants::Table::COMMUNITY_CARDS_COUNT> communityCards;		///< array for community cards
 	int visibleCommunityCards{};																///< information how many community cards are visible
 																								
 	std::string ourNickname{};																	///< local player's nickname (us)
@@ -104,4 +105,9 @@ public:
 		playerSlots.at(nickSlotMap.at(ourNickname)).setRealCards(cards);
 	}
 
+	/**
+	* @brief Method that makes players who were taking part in a showdown to show their cards
+	* @param result result of the showdown
+	*/
+	void showPlayersCardsForShowdown(const ShowdownResult& result);
 };
