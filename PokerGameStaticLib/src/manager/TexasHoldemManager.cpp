@@ -443,6 +443,7 @@ void TexasHoldemManager::showdownPhase()
 			{
 				playerHand.hand = hand.value();
 				playerHand.name = pPlayers[i]->getPlayerName();
+				playerHand.cards = pPlayers[i]->getPlayerCards();
 				playerHands.push_back(playerHand);
 			}
 

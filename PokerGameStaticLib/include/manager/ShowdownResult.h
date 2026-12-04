@@ -8,6 +8,7 @@
 
 #include "HandScore.h"
 #include <nlohmann/json.hpp>
+#include <array>
 #include <vector>
 #include <string>
 
@@ -28,11 +29,12 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(PotWinners, potAmount, winnersNames, handsWer
  */
 struct PlayerHand
 {
-	std::string name{};		///< name of the player
-	HandScore hand{};		///< HandScore of the player
+	std::string name{};				///< name of the player
+	HandScore hand{};				///< HandScore of the player
+	std::array<Card, 2> cards{};	///< player's cards
 };
 
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(PlayerHand, name, hand)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(PlayerHand, name, hand, cards)
 
 
 /**

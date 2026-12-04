@@ -18,8 +18,8 @@
 class GUIPlayerChannel : public IPlayerChannel
 {
 private:
-	EventQueue& eventQueue;
-	std::stop_token stopToken{};
+	EventQueue& eventQueue;				///< reference to the object that is responsible for the event queue
+	std::stop_token stopToken{};		///< stop_token used for termination if game closed
 
 	/**
 	* @brief Helper method that throws GameTerminationException if there is a request to stop

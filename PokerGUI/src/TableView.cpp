@@ -5,6 +5,7 @@
 
 #include "TableView.h"
 #include "ChipStack.h"
+#include "ShowdownResult.h"
 
 #include "GUIConstants.h"
 
@@ -23,7 +24,7 @@ namespace {
 	*/
 	glm::vec2 getCommunityCardPosition(int cardNumber)
 	{
-		assert(cardNumber > -1 && cardNumber < TableSlot::COMMUNITY_CARDS_COUNT);
+		assert(cardNumber > -1 && cardNumber < Table::COMMUNITY_CARDS_COUNT);
 
 		glm::vec2 position{
 		TableSlot::CENTER_OF_TABLE.x + ((cardNumber - 2)*(SpriteConstants::CARD_VISIBLE_WIDTH + TableSlot::COMMUNITY_CARDS_GAP)),
@@ -81,7 +82,7 @@ void TableView::update(const TableState& tableState, const std::vector<PublicPla
 	potChipStack.setAmount(static_cast<int>(tableState.currentPot - betSum));
 
 	visibleCommunityCards = static_cast<int>(tableState.communityCards.size());
-	assert(visibleCommunityCards <= TableSlot::COMMUNITY_CARDS_COUNT);
+	assert(visibleCommunityCards <= Table::COMMUNITY_CARDS_COUNT);
 
 	for (size_t i{ 0 }; i < tableState.communityCards.size(); ++i)
 	{
@@ -105,6 +106,14 @@ void TableView::appendSprites(std::vector<SpriteDrawData>& allSpritesData) const
 		playerSlot.appendSprites(allSpritesData);
 	}
 
+}
+
+void TableView::showPlayersCardsForShowdown(const ShowdownResult& result)
+{
+	for (const auto& playerHand : result.playersHands)
+	{
+		playerSlots[nickSlotMap.at(playerHand.name)].setRealCards(playerHand.cards);
+	}
 }
 
 void TableView::setupPlayerSlots(const std::vector<PublicPlayerInfo>& playerInfos, const Texture& chipTexture, const Texture& cardTexture, const Texture& cardFrameTexture)

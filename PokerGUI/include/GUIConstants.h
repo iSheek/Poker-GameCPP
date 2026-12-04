@@ -171,6 +171,15 @@ namespace GUIConstants
 		inline constexpr int MAX_CHIPS_PER_PLAYER{ (FRONT_COLUMN_MAX_COUNT + BACK_COLUMN_MAX_COUNT) * MAX_CHIPS_IN_COLUMN };
 	}
 
+
+	namespace Table
+	{
+		inline constexpr int COMMUNITY_CARDS_COUNT{ 5 };
+
+		inline constexpr double SHOWDOWN_PAUSE{ 5.0 };		///< pause in seconds
+		inline constexpr double NO_SHOWDOWN_PAUSE{ 2.0 };	///< pause in seconds
+	}
+
 	namespace TableSlot
 	{
 		// slot box dimensions (nick + chip counter + cards), base position is a center of this box
@@ -245,13 +254,13 @@ namespace GUIConstants
 		// place to which chip stacks and bets are headed towards
 		inline constexpr glm::vec2 CENTER_OF_TABLE(VirtualResolution::WIDTH / 2, VirtualResolution::HEIGHT / 2);
 
-		inline constexpr int COMMUNITY_CARDS_COUNT{ 5 };
+
 		inline constexpr int COMMUNITY_CARDS_GAP{ 4 };
 
 		inline constexpr int HUD_TOP_EDGE{ 72 };
 
-		inline constexpr int COMMUNITY_CARDS_SLOT_WIDTH{ (COMMUNITY_CARDS_COUNT * SpriteConstants::CARD_VISIBLE_WIDTH) 
-			+ ((COMMUNITY_CARDS_COUNT - 1) * COMMUNITY_CARDS_GAP) };
+		inline constexpr int COMMUNITY_CARDS_SLOT_WIDTH{ (Table::COMMUNITY_CARDS_COUNT * SpriteConstants::CARD_VISIBLE_WIDTH) 
+			+ ((Table::COMMUNITY_CARDS_COUNT - 1) * COMMUNITY_CARDS_GAP) };
 
 		inline constexpr float RIGHT_COMMUNITY_CARDS_EDGE{CENTER_OF_TABLE.x + (COMMUNITY_CARDS_SLOT_WIDTH / 2)};
 		inline constexpr float BOTTOM_COMMUNITY_CARDS_EDGE{CENTER_OF_TABLE.y - (SpriteConstants::CARD_VISIBLE_HEIGHT / 2)};
