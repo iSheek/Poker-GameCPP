@@ -5,6 +5,7 @@
  */
 
 #include "Texture.h"
+#include "Framebuffer.h"
 #include "ChipStack.h"
 #include "CardObject.h"
 #include "PublicPlayerInfo.h"
@@ -110,4 +111,10 @@ public:
 	* @param result result of the showdown
 	*/
 	void showPlayersCardsForShowdown(const ShowdownResult& result);
+
+	/**
+	* @brief Method that draws text using ImGui
+	* @param layout offsets and sizes of the layout, used for drawing
+	*/
+	void drawText(const ViewportLayout& layout) const;
 };

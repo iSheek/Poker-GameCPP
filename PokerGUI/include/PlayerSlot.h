@@ -118,4 +118,33 @@ public:
 	{
 		return chipsAmount;
 	}
+
+	/**
+	* @brief Getter of the text anchor
+	* @param lineNumber from which line we want an anchor (starts from 1, and can't be bigger than MAX_TEXT_LINES)
+	* @return vec2 in virtual dimension of text anchor
+	*/
+	glm::vec2 getTextAnchor(int lineNumber) const
+	{
+		assert(lineNumber <= GUIConstants::TableSlot::MAX_TEXT_LINES);
+		return GUIConstants::TableSlot::getTextAnchor(baseTablePosition, lineNumber);
+	}
+
+	/**
+	* @brief Getter of the flag isOutOfGame
+	* @return true if player is out of the game
+	*/
+	bool getIsOutOfGame() const
+	{
+		return isOutOfGame;
+	}
+
+	/**
+	* @brief Getter of the flag hasFolded
+	* @return true if player has folded
+	*/
+	bool getHasFolded() const
+	{
+		return hasFolded;
+	}
 };

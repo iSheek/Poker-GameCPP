@@ -312,7 +312,10 @@ void Application::startRenderLoop()
         int display_w, display_h;
         glfwGetFramebufferSize(appWindow.getWindowPtr(), &display_w, &display_h);
         auto layoutInfo{ customFramebuffer.computeViewportLayout(display_w, display_h) };
-
+        if (tableView.has_value())
+        {
+            tableView.value().drawText(layoutInfo);
+        }
 
         ImGui::Begin("DEBUGLOG");
         ImGui::BeginChild("LOGSCROLL");

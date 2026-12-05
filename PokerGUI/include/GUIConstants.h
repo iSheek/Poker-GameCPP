@@ -218,6 +218,22 @@ namespace GUIConstants
 		// text height in virtual px
 		inline constexpr int TEXT_HEIGHT{ 10 };
 
+		inline constexpr int BASE_TEXT_HEIGHT{8};
+
+		/**
+		* @brief Namespace with colors used for drawing text with ImGui
+		*/
+		namespace TEXT_COLOR
+		{
+			inline constexpr ImU32 IN_GAME_COLOR{IM_COL32( 255,255,255,255) };
+			inline constexpr ImU32 FOLDED_COLOR{ IM_COL32(170,170,170,255) };
+			inline constexpr ImU32 OUT_OF_GAME_COLOR{ IM_COL32(35,35,35,255) };
+		}
+
+		inline constexpr auto OUT_OF_GAME_CHIPS_TEXT{ "OUT" };
+
+		inline constexpr int MAX_TEXT_LINES{ 2 };
+
 		// card number 1 or 2 and returns absolute position (slot center + offset)
 		inline constexpr glm::vec2 getCardCenter(glm::vec2 centerOfSlot, int cardNumber)
 		{

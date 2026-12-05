@@ -5,10 +5,12 @@
 
 #include "TableView.h"
 #include "ChipStack.h"
+#include "Framebuffer.h"
 #include "ShowdownResult.h"
 
 #include "GUIConstants.h"
-
+#include <imgui.h>
+#include <cfloat>
 #include <algorithm>
 #include <vector>
 #include <string>
@@ -113,6 +115,53 @@ void TableView::showPlayersCardsForShowdown(const ShowdownResult& result)
 	for (const auto& playerHand : result.playersHands)
 	{
 		playerSlots[nickSlotMap.at(playerHand.name)].setRealCards(playerHand.cards);
+	}
+}
+
+void TableView::drawText(const ViewportLayout& layout) const
+{
+	float fontSize{ static_cast<float>(TableSlot::BASE_TEXT_HEIGHT * layout.scale) };
+	auto font{ ImGui::GetFont() };
+
+	for (const auto& playerSlot : playerSlots)
+	{
+		
+		
+		std::string firstLineString{ playerSlot.getNickname() };
+		std::string secondLineString{ std::to_string(playerSlot.getChipsAmount()) };
+		ImU32 textColor{};
+
+		if (playerSlot.getIsOutOfGame())
+		{
+			textColor = TableSlot::TEXT_COLOR::OUT_OF_GAME_COLOR;
+			secondLineString = TableSlot::OUT_OF_GAME_CHIPS_TEXT;
+		}
+		else if (playerSlot.getHasFolded())
+		{
+			textColor = TableSlot::TEXT_COLOR::FOLDED_COLOR;
+		}
+		else
+		{
+			textColor = TableSlot::TEXT_COLOR::IN_GAME_COLOR;
+		}
+
+		ImVec2 firstLineSize{ font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, firstLineString.c_str()) };
+		ImVec2 secondLineSize{ font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, secondLineString.c_str()) };
+
+		glm::vec2 firstLinePos{ layout.getImGuiPosition(playerSlot.getTextAnchor(1)) };
+		firstLinePos.x -= firstLineSize.x / 2;
+		firstLinePos.y -= firstLineSize.y / 2;
+
+		glm::vec2 secondLinePos{ layout.getImGuiPosition(playerSlot.getTextAnchor(2)) };
+		secondLinePos.x -= secondLineSize.x / 2;
+		secondLinePos.y -= secondLineSize.y / 2;
+
+		ImVec2 imGuiFirstLinePos{ firstLinePos.x, firstLinePos.y };
+		ImVec2 imGuiSecondLinePos{ secondLinePos.x, secondLinePos.y };
+
+		ImGui::GetBackgroundDrawList()->AddText(font, fontSize, imGuiFirstLinePos, textColor, firstLineString.c_str());
+		ImGui::GetBackgroundDrawList()->AddText(font, fontSize, imGuiSecondLinePos, textColor, secondLineString.c_str());
+
 	}
 }
 
