@@ -15,6 +15,19 @@ struct ViewportLayout
 	int scale{};							///< scale used for scaling virtual dimensions pixels
 	glm::ivec2 letterBoxOffset{};			///< offset used for putting an virtual dimensions into bigger window (in OpenGL y starts from the bottom)
 	glm::ivec2 windowSize{};				///< window size (x for width, y for height)
+
+	/**
+	* @brief Helper function that returns position used for ImGui
+	* @param virtualPosition original position from the virtual dimensions
+	* @return vec2 containing real positions for the ImGui (y starts from the top)
+	*/
+	glm::vec2 getImGuiPosition(glm::vec2 virtualPosition) const
+	{
+		float dstX{ virtualPosition.x * scale };
+		float dstY{ virtualPosition.y * scale };
+
+		return glm::vec2(dstX + letterBoxOffset.x, windowSize.y-(dstY + letterBoxOffset.y));
+	}
 };
 
 
