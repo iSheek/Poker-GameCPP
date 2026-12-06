@@ -48,13 +48,6 @@ public:
 	*/
 	void appendSprites(std::vector<SpriteDrawData>& allSpritesData) const;
 
-	// TODO FOR TESTING ONLY
-	// ====================================
-	void setPlayerBetStackAmount(int amount)
-	{
-		this->playerBetStack.setAmount(amount);
-	}
-	// =====================================
 
 	/**
 	* @brief Method that gives player backs of the cards and sets up a flag that he has cards
@@ -63,7 +56,7 @@ public:
 	{
 		playerCards[0].setCard(Card{});
 		playerCards[1].setCard(Card{});
-		hasCards = true;
+		hasCards = true;	
 	}
 
 	/**

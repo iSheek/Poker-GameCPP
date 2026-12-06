@@ -191,49 +191,7 @@ Application::Application()
 
 void Application::startRenderLoop()
 {
-    // Our state
-    bool show_demo_window = true;
-    ImVec4 clear_color = TABLE_COLOR;        // poker table color
-
-    const Texture& pokerAtlas = resourceManager.getTextureRef(TextureNames::CARDS_ATLAS);
-    const Texture& chipTex = resourceManager.getTextureRef(TextureNames::CHIP_TEXTURE);
-
-    glm::vec2 testPosition = glm::vec2(320.0f, 180.0f);
-    glm::vec2 testSize = glm::vec2(64.0f, 64.0f);
-    float testRotation = 0.0f;
-
-
-    const Texture& frame = resourceManager.getTextureRef(TextureNames::CARD_FRAME);
     std::vector<SpriteDrawData> drawDatas{};
-
-
-    SpriteDrawData testChip
-    {
-        .texture = chipTex,
-        .position = glm::round(GUIConstants::TableSlot::POT_STACK_CENTER - GUIConstants::TableSlot::Chipstacks::STACK_BOX_CENTER_OFFSET),
-        .size = glm::vec2(16.0f, 14.0f),
-        .rotation = testRotation,
-        .UVrect = glm::vec4(0.0f, 0.0f, 1.0f, 1.0f)
-    };
-
-    SpriteDrawData testCard
-    {
-        .texture = pokerAtlas,
-        .position = testPosition,
-        .size = testSize,
-        .rotation = testRotation
-    };
-
-    int rank{1};
-    int color{ 1 };
-    bool isHidden{ false };
-    bool isHighlighted{ false };
-    int amount{ 1000 };
-
-    ChipStack testChipStack{ testChip, 5000 };
-
-
-    CardObject testCardObject{ testCard, Card{ CardSuit::HEARTS, CardRank::ACE }, frame };
 
     GameSettings testSettings{
         .isMultiplayer{false },
@@ -247,40 +205,6 @@ void Application::startRenderLoop()
 
     startGame(testSettings);
 
-
-    glm::vec2 testPositionSlot{GUIConstants::TableSlot::CENTERS_OF_SLOTS[0]};
-
-
-    SpriteDrawData testSlotFrame
-    {
-        .texture = frame,
-        .position = testPositionSlot,
-        .size = glm::vec2(100.0f, 88.0f),
-        .rotation = 0.0f,
-        .UVrect = glm::vec4(0.0f, 0.0f, 1.0f, 1.0f),
-        .multiplier = glm::vec4(1.0f, 0.0f, 0.0f, 0.4f)
-    };
-
-
-    std::vector<PlayerSlot> TESTPLAYERSLOTS{};
-
-    for (const auto& p : GUIConstants::TableSlot::CENTERS_OF_SLOTS)
-    {
-        TESTPLAYERSLOTS.emplace_back(p, "TESTNICK", chipTex, pokerAtlas, frame);
-    }
-    //PlayerSlot playerSlot{ testPositionSlot, "TESTNICK", resourceManager.getTextureRef(TextureNames::CHIP_TEXTURE),
-    //    resourceManager.getTextureRef(TextureNames::CARDS_ATLAS), 
-    //    resourceManager.getTextureRef(TextureNames::CARD_FRAME)};
-
-    std::vector<CardObject> TESTCOMMUNITYCARDS{};
-
-    for (int i = 0; i < 5; i++)
-    {
-        glm::vec2 pos{ 320 + ((i - 2) * (42 + 4)), 180 };
-        SpriteDrawData testCARDPOS{ testCard };
-        testCARDPOS.position = pos;
-        TESTCOMMUNITYCARDS.emplace_back(testCARDPOS, Card{}, frame);
-    }
 
 
     // render loop
@@ -316,6 +240,7 @@ void Application::startRenderLoop()
             tableView.value().drawText(layoutInfo);
         }
 
+        ImGui::SetNextWindowCollapsed(true, ImGuiCond_Once);
         ImGui::Begin("DEBUGLOG");
         ImGui::BeginChild("LOGSCROLL");
         for (const auto& line : eventLog) ImGui::TextUnformatted(line.c_str());
