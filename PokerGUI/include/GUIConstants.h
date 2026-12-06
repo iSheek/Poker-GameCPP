@@ -180,6 +180,7 @@ namespace GUIConstants
 		inline constexpr double NO_SHOWDOWN_PAUSE{ 2.0 };	///< pause in seconds
 	}
 
+
 	namespace TableSlot
 	{
 		// slot box dimensions (nick + chip counter + cards), base position is a center of this box
@@ -270,10 +271,9 @@ namespace GUIConstants
 		// place to which chip stacks and bets are headed towards
 		inline constexpr glm::vec2 CENTER_OF_TABLE(VirtualResolution::WIDTH / 2, VirtualResolution::HEIGHT / 2);
 
-
+		inline constexpr int HUD_TOP_EDGE{ 72 };
 		inline constexpr int COMMUNITY_CARDS_GAP{ 4 };
 
-		inline constexpr int HUD_TOP_EDGE{ 72 };
 
 		inline constexpr int COMMUNITY_CARDS_SLOT_WIDTH{ (Table::COMMUNITY_CARDS_COUNT * SpriteConstants::CARD_VISIBLE_WIDTH) 
 			+ ((Table::COMMUNITY_CARDS_COUNT - 1) * COMMUNITY_CARDS_GAP) };
@@ -312,4 +312,33 @@ namespace GUIConstants
 		// text aligned to the left
 		inline constexpr glm::vec2 POT_TEXT_ANCHOR{POT_STACK_CENTER.x + (Chipstacks::STACK_BOX_WIDTH/2) + Chipstacks::STACK_BOX_GAP, POT_STACK_CENTER.y};
 	}
+
+	namespace Hud
+	{
+		inline constexpr int SCREEN_EDGE_MARGIN{ 4 };
+		inline constexpr int HUD_GAP{ 4 };
+		inline constexpr int HUD_TOP_EDGE{ TableSlot::HUD_TOP_EDGE };
+
+		// on the right of our (local player's) slot
+		inline constexpr int HUD_LEFT_EDGE{ static_cast<int>(TableSlot::CENTERS_OF_SLOTS[0].x + (TableSlot::WIDTH / 2) + HUD_GAP) };
+
+		// before the slot on the right-down
+		inline constexpr int HUD_RIGHT_EDGE{ static_cast<int>(TableSlot::CENTERS_OF_SLOTS[7].x - (TableSlot::WIDTH / 2) - HUD_GAP) };
+		inline constexpr int HUD_BOTTOM_EDGE{ SCREEN_EDGE_MARGIN };
+
+
+		inline constexpr Cstr MIN_BUTTON_TEXT{ "MIN" };
+		inline constexpr Cstr HALF_BUTTON_TEXT{ "1/2" };
+		inline constexpr Cstr POT_BUTTON_TEXT{ "POT" };
+		inline constexpr Cstr ALL_BUTTON_TEXT{ "ALL" };
+		inline constexpr Cstr BACK_BUTTON_TEXT{ "BACK" };
+		inline constexpr Cstr OK_BUTTON_TEXT{ "OK" };
+
+		inline constexpr float SLIDER_WIDTH_PERCENT{ 0.45f };
+		inline constexpr float INPUT_WIDTH_PERCENT{ 0.25f };
+		static_assert(SLIDER_WIDTH_PERCENT > 0.0f);
+		static_assert(INPUT_WIDTH_PERCENT > 0.0f);
+		static_assert((SLIDER_WIDTH_PERCENT + INPUT_WIDTH_PERCENT) < 1.0f);
+	}
+
 }

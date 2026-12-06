@@ -13,6 +13,7 @@
 #include "EventQueue.h"
 #include "GameSettings.h"
 #include "TableView.h"
+#include "ActionHud.h"
 #include <thread>
 
  /**
@@ -32,6 +33,8 @@ private:
     
     std::optional<TableView> tableView{};               ///< object representing a view of the table
     std::string localPlayerNick{};                      ///< our own's nickname
+
+    ActionHud actionHud{};                              ///< object that takes care of the drawing of the hud when local player takes action
 
     EventQueue eventQueue{};                            ///< object responsible for queue of events, used in communication between rendering and receiving data
     std::optional<ActionRequestEvent> actionRequest{};  ///< space for pending request for action
