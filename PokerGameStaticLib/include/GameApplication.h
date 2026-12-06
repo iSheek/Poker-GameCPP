@@ -58,6 +58,7 @@ public:
 	 * @brief Starts a local single-player game.
 	 * @details Initializes a local TexasHoldemManager, creates a human player and the requested
 	 * number of bot players, and runs the local game loop until the player wins or runs out of chips.
+	 * @throws runtime_error when something went wrong with finding .exe path and data directory
 	 */
 	GameEndStatus startSingleplayer();
 

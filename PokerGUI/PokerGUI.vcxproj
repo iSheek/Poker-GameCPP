@@ -100,7 +100,8 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
     <PostBuildEvent>
-      <Command>xcopy /E /I /Y "$(ProjectDir)res" "$(OutDir)res"</Command>
+      <Command>xcopy /E /I /Y "$(ProjectDir)res" "$(OutDir)res"
+xcopy /E /I /Y "$(ProjectDir)data" "$(OutDir)data"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -119,7 +120,8 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
     <PostBuildEvent>
-      <Command>xcopy /E /I /Y "$(ProjectDir)res" "$(OutDir)res"</Command>
+      <Command>xcopy /E /I /Y "$(ProjectDir)res" "$(OutDir)res"
+xcopy /E /I /Y "$(ProjectDir)data" "$(OutDir)data"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -136,7 +138,8 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
     <PostBuildEvent>
-      <Command>xcopy /E /I /Y "$(ProjectDir)res" "$(OutDir)res"</Command>
+      <Command>xcopy /E /I /Y "$(ProjectDir)res" "$(OutDir)res"
+xcopy /E /I /Y "$(ProjectDir)data" "$(OutDir)data"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -155,7 +158,8 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
     <PostBuildEvent>
-      <Command>xcopy /E /I /Y "$(ProjectDir)res" "$(OutDir)res"</Command>
+      <Command>xcopy /E /I /Y "$(ProjectDir)res" "$(OutDir)res"
+xcopy /E /I /Y "$(ProjectDir)data" "$(OutDir)data"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>

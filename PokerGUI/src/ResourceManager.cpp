@@ -7,7 +7,7 @@
 #include "ResourceManager.h"
 #include "GUIConstants.h"
 
-#include <whereami.h>
+#include "PathUtils.h"
 
 #include <cassert>
 #include <filesystem>
@@ -19,21 +19,7 @@ using namespace GUIConstants::FolderNames;
 
 ResourceManager::ResourceManager()
 {
-	int length = wai_getExecutablePath(NULL, 0, NULL);
-	if (length < 0)
-	{
-		throw std::runtime_error("ERROR WITH FINDING PATH TO .EXE - NOPATH");
-	}
-	std::string path(length, '\0');
-	int dirLength{};
-
-	if (wai_getExecutablePath(path.data(), length, &dirLength) == -1)
-	{
-		throw std::runtime_error("ERROR WITH FINDING PATH TO .EXE");
-	}
-
-	path = path.substr(0, dirLength);
-	std::filesystem::path realPath{ path };
+	std::filesystem::path realPath{ PathUtils::getMainDirPath()};
 	realPath /= RESOURCES_FOLDER_NAME;
 
 	if (!std::filesystem::is_directory(realPath))

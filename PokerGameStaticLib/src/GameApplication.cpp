@@ -12,7 +12,8 @@
 #include "IInputHandler.h"
 #include "ClientNetworkManager.h"
 #include "ServerManager.h"
-#include "boost/asio.hpp"
+#include "PathUtils.h"
+#include <boost/asio.hpp>
 #include <random>
 #include <algorithm>
 #include <cctype>
@@ -123,7 +124,15 @@ GameEndStatus GameApplication::startSingleplayer()
 	mainPlayer->setPlayerName(this->playerName);
 	manager.addPlayer(mainPlayer);
 
-	auto botNames{ getBotsNames(playerCount - 1, std::filesystem::current_path() / "data") };
+	std::filesystem::path realPath{ PathUtils::getMainDirPath() };
+
+	realPath /= "data";
+	if (!std::filesystem::is_directory(realPath))
+	{
+		throw std::runtime_error("ERROR DATA FOLDER NOT FOUND: " + realPath.string());
+	}
+
+	auto botNames{ getBotsNames(playerCount - 1, realPath) };
 
 	for (int i = 0; i < (playerCount-1); ++i)
 	{
