@@ -5,7 +5,7 @@
 
 namespace ActionFormatter
 {
-	std::string getStringFromAction(const ActionType& action)
+	inline std::string getStringFromAction(const ActionType& action)
 	{
 		std::string toReturn{};
 		switch (action)
