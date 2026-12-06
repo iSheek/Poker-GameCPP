@@ -9,6 +9,7 @@
 #include "ConsoleCONSTANS.h"
 #include "MenuChoice.h"
 #include "GameSettings.h"
+#include "NickUtils.h"
 #include <algorithm>
 #include <string>
 #include <iostream>
@@ -75,7 +76,7 @@ std::string ConsoleMenuController::askForNickname()
 			break;
 		}
 
-		if (!givenNickname.empty() && std::all_of(givenNickname.begin(), givenNickname.end(), [](char c) {return ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')); }))
+		if (NickUtils::isNickValid(givenNickname))
 		{
 			break;
 		}

@@ -128,6 +128,9 @@
     <ClInclude Include="include\ActionHud.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="include\MainMenu.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="res\shaders\vsprite.shader" />

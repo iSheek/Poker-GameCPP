@@ -193,6 +193,7 @@ xcopy /E /I /Y "$(ProjectDir)data" "$(OutDir)data"</Command>
     <ClInclude Include="include\GUIPlayerChannel.h" />
     <ClInclude Include="include\GUIConstants.h" />
     <ClInclude Include="include\ImGuiLayer.h" />
+    <ClInclude Include="include\MainMenu.h" />
     <ClInclude Include="include\PlayerSlot.h" />
     <ClInclude Include="include\ResourceManager.h" />
     <ClInclude Include="include\SceneObject.h" />

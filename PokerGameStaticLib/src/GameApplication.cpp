@@ -13,6 +13,7 @@
 #include "ClientNetworkManager.h"
 #include "ServerManager.h"
 #include "PathUtils.h"
+#include "LibConstants.h"
 #include <boost/asio.hpp>
 #include <random>
 #include <algorithm>
@@ -72,6 +73,7 @@ namespace
 					correctName.push_back(c);
 				}
 			}
+			if(correctName.size() > (LibConstants::MAX_NICK_LENGTH - LibConstants::BOT_PREFIX.size())) continue;
 			if(!correctName.empty()) namesSet.insert(correctName);
 		}
 
@@ -102,7 +104,7 @@ namespace
 
 		for (auto& name : toReturn )
 		{
-			name = "BOT " + name;
+			name = std::string(LibConstants::BOT_PREFIX) + name;
 		}
 
 		std::random_device rd;
