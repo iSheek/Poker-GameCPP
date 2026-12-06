@@ -5,7 +5,7 @@
 
 namespace GameEndStatusFormatter
 {
-	std::string getStringFromStatus(const GameEndStatus& status)
+	inline std::string getStringFromStatus(const GameEndStatus& status)
 	{
 		std::string toReturn{};
 		switch (status)
