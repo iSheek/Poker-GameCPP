@@ -30,6 +30,7 @@ namespace {
         const ResourceManager& resourceManagerRef;
         const std::string& localNicknameRef;
         double& pauseTimeRef;
+        ActionHud& actionHudRef;
 
         void operator()(const TableStateEvent& event)
         {
@@ -113,6 +114,7 @@ namespace {
             {
                 tableViewRef.value().setLocalPlayerCards(event.playerState.playersCards);
             }
+            actionHudRef.newActionRequest(event);
             actionRequestRef = std::move(event);
         }
     };
@@ -170,7 +172,8 @@ void Application::receiveEvent()
         .tableViewRef = tableView,
         .resourceManagerRef = resourceManager,
         .localNicknameRef = localPlayerNick,
-        .pauseTimeRef = pauseTime
+        .pauseTimeRef = pauseTime,
+        .actionHudRef = actionHud
     };
 
     std::visit(visitor, retrievedEvent.value());
@@ -244,7 +247,6 @@ void Application::startRenderLoop()
 
     startGame(testSettings);
 
-    int valueToRaise{};
 
     glm::vec2 testPositionSlot{GUIConstants::TableSlot::CENTERS_OF_SLOTS[0]};
 
@@ -305,9 +307,6 @@ void Application::startRenderLoop()
         {
             receiveEvent();
         }
-        // TODO DELETE THIS AFTER CREATING OWN INTERFACE
-        //if (show_demo_window)
-        //    ImGui::ShowDemoWindow(&show_demo_window);
 
         int display_w, display_h;
         glfwGetFramebufferSize(appWindow.getWindowPtr(), &display_w, &display_h);
@@ -324,92 +323,13 @@ void Application::startRenderLoop()
         ImGui::EndChild();
         ImGui::End();
 
-        ImGui::Begin("ACTIONS");
-        if (actionRequest.has_value())
-        {
-            auto options{ BettingRules::getPossibleOptions(actionRequest.value().tableState, actionRequest.value().playerState) };
-
-            if (std::find(options.actions.begin(), options.actions.end(), ActionType::RAISE) != options.actions.end())
-            {
-                valueToRaise = std::clamp(valueToRaise, options.minRaiseTo, options.maxRaiseTo);
-                ImGui::SliderInt("RAISE TO:", &valueToRaise, options.minRaiseTo, options.maxRaiseTo);
-            }
-
-            for (const auto& action : options.actions )
-            {
-                if (ImGui::Button(ActionFormatter::getStringFromAction(action).c_str()))
-                {
-                    PlayerAction playerAction{};
-                    switch (action)
-                    {
-                    case ActionType::CALL:
-                    case ActionType::CHECK:
-                    case ActionType::FOLD:
-                        playerAction.actionType = action;
-                        playerAction.amount = 0;
-                        break;
-                    case ActionType::RAISE:
-                        playerAction.actionType = action;
-                        playerAction.amount = valueToRaise;
-                        break;
-                    case ActionType::NONE:
-                    default:
-                        assert(false);
-                        break;
-                    }
-
-                    actionRequest.value().actionPromise.set_value(playerAction);
-                    actionRequest.reset();
-                    break;
-                }
-            }
-
-            
-        }
-        ImGui::End();
-
-        ImGui::Begin("TESTSCREEN");
-        //ImGui::SliderInt("Rank", &rank, 1, 13);
-        //ImGui::SliderInt("Color", &color, 1, 4);
-        //ImGui::Checkbox("isHighlighted", &isHighlighted);
-        //ImGui::Checkbox("isHidden", &isHidden);
-        ImGui::Checkbox("setHasCards", &isHidden);
-        ImGui::SliderInt("Amount", &amount, 0, 6000);
-        ImGui::End();
+        actionHud.draw(layoutInfo, actionRequest);
 
         customFramebuffer.drawToFramebuffer();
-        //glViewport(0, 0, display_w, display_h);
-        //glClearColor(clear_color.x * clear_color.w, clear_color.y * clear_color.w, clear_color.z * clear_color.w, clear_color.w);
-        //glClear(GL_COLOR_BUFFER_BIT);
 
-        //testCardObject.setCard(Card{ static_cast<CardSuit>(color), static_cast<CardRank>(rank) });
-        //testCardObject.setIsHidden(isHidden);
-        //testCardObject.setIsHighlighted(isHighlighted);
-
-        //testChipStack.setAmount(amount);
-        //for (auto& playerSlot : TESTPLAYERSLOTS)
-        //{
-        //    playerSlot.setHasCards(isHidden);
-        //    playerSlot.setPlayerBetStackAmount(amount);
-        //}
         drawDatas.clear();
 
-        //testChipStack.appendSprites(drawDatas);
-        //testCardObject.appendSprites(drawDatas);
 
-        /*drawDatas.push_back(testSlotFrame);
-
-        for (auto& playerSlot : TESTPLAYERSLOTS)
-        {
-            playerSlot.appendSprites(drawDatas);
-        }
-        
-        for (auto& card : TESTCOMMUNITYCARDS)
-        {
-            card.appendSprites(drawDatas);
-        }
-
-        testChipStack.appendSprites(drawDatas);*/
 
         if (tableView.has_value())
         {
