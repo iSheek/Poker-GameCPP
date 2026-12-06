@@ -35,6 +35,49 @@ namespace {
 
 		return position;
 	}
+
+	/**
+	* @brief Helper enum used for setting where text should be aligned from
+	*/
+	enum class TextAlignment
+	{
+		LEFT,
+		MIDDLE
+	};
+
+	/**
+	* @brief Helper function that draws at the text anchor
+	* @param layout viewport layout for computing for the window's dimensions
+	* @param font pointer at the imgui's font
+	* @param fontSize size of the font
+	* @param textAnchor location of the text anchor
+	* @param textColor color of the text
+	* @param text text to be drawn
+	* @param alignment where text should be aligned
+	*/
+	void drawTextAtAnchor(const ViewportLayout& layout, ImFont* font, float fontSize, glm::vec2 textAnchor, ImU32 textColor, const std::string& text, TextAlignment alignment = TextAlignment::MIDDLE)
+	{
+		ImVec2 lineSize{ font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, text.c_str()) };
+
+		glm::vec2 linePos{ layout.getImGuiPosition(textAnchor) };
+		switch (alignment)
+		{
+		case TextAlignment::MIDDLE:
+			linePos.x -= lineSize.x / 2;
+			linePos.y -= lineSize.y / 2;
+			break;
+		case TextAlignment::LEFT:
+			linePos.y -= lineSize.y / 2;
+			break;
+		default:
+			assert(false);
+			break;
+		}
+
+		ImVec2 imGuiPos{ linePos.x, linePos.y };
+
+		ImGui::GetBackgroundDrawList()->AddText(font, fontSize, imGuiPos, textColor, text.c_str());
+	}
 }
 
 TableView::TableView(const std::vector<PublicPlayerInfo>& playerInfos, const std::string& ourNick, const Texture& chipTexture, const Texture& cardTexture, const Texture& cardFrameTexture) :
@@ -145,23 +188,17 @@ void TableView::drawText(const ViewportLayout& layout) const
 			textColor = TableSlot::TEXT_COLOR::IN_GAME_COLOR;
 		}
 
-		ImVec2 firstLineSize{ font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, firstLineString.c_str()) };
-		ImVec2 secondLineSize{ font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, secondLineString.c_str()) };
+		glm::vec2 firstLineAnchor{ playerSlot.getTextAnchor(1) };
+		glm::vec2 secondLineAnchor{ playerSlot.getTextAnchor(2) };
 
-		glm::vec2 firstLinePos{ layout.getImGuiPosition(playerSlot.getTextAnchor(1)) };
-		firstLinePos.x -= firstLineSize.x / 2;
-		firstLinePos.y -= firstLineSize.y / 2;
+		drawTextAtAnchor(layout, font, fontSize, firstLineAnchor, textColor, firstLineString, TextAlignment::MIDDLE);
+		drawTextAtAnchor(layout, font, fontSize, secondLineAnchor, textColor, secondLineString, TextAlignment::MIDDLE);
+	
+	}
 
-		glm::vec2 secondLinePos{ layout.getImGuiPosition(playerSlot.getTextAnchor(2)) };
-		secondLinePos.x -= secondLineSize.x / 2;
-		secondLinePos.y -= secondLineSize.y / 2;
-
-		ImVec2 imGuiFirstLinePos{ firstLinePos.x, firstLinePos.y };
-		ImVec2 imGuiSecondLinePos{ secondLinePos.x, secondLinePos.y };
-
-		ImGui::GetBackgroundDrawList()->AddText(font, fontSize, imGuiFirstLinePos, textColor, firstLineString.c_str());
-		ImGui::GetBackgroundDrawList()->AddText(font, fontSize, imGuiSecondLinePos, textColor, secondLineString.c_str());
-
+	if (potChipStack.getAmount() > 0)
+	{
+		drawTextAtAnchor(layout, font, fontSize, TableSlot::POT_TEXT_ANCHOR, TableSlot::TEXT_COLOR::IN_GAME_COLOR, std::to_string(potChipStack.getAmount()), TextAlignment::LEFT);
 	}
 }
 

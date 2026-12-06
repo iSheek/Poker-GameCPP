@@ -308,5 +308,8 @@ namespace GUIConstants
 		// between 4 and 5 community card and higher than hud top edge
 		inline constexpr glm::vec2 POT_STACK_CENTER{CENTER_OF_TABLE.x + (1.5f*(SpriteConstants::CARD_VISIBLE_WIDTH + COMMUNITY_CARDS_GAP)),
 		HUD_TOP_EDGE + (2 * Chipstacks::STACK_BOX_GAP) + (Chipstacks::STACK_BOX_HEIGHT/2)};
+
+		// text aligned to the left
+		inline constexpr glm::vec2 POT_TEXT_ANCHOR{POT_STACK_CENTER.x + (Chipstacks::STACK_BOX_WIDTH/2) + Chipstacks::STACK_BOX_GAP, POT_STACK_CENTER.y};
 	}
 }
