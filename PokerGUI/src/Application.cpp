@@ -136,8 +136,17 @@ void Application::processInput()
 
 void Application::startGame(const GameSettings& gameSettings)
 {
+    if (jThread.joinable())
+    {
+        jThread.request_stop();
+        jThread.join();
+    }
     localPlayerNick = gameSettings.nickname;
     tableView.reset();
+    actionRequest.reset();
+    pauseTime = 0.0;
+    eventLog.clear();
+    while (eventQueue.tryRetrieve() != std::nullopt) {}   // cleaning queue from previous game
     jThread = std::jthread([this, gameSettings](std::stop_token stopToken) {
         try {
             std::shared_ptr<IPlayerChannel> playerChannel{ std::make_shared<GUIPlayerChannel>(eventQueue, stopToken) };
@@ -180,6 +189,69 @@ void Application::receiveEvent()
 
 }
 
+void Application::renderMenu(const ViewportLayout& layoutInfo)
+{
+    MenuResult menuResult{ mainMenu.draw(layoutInfo) };
+    switch (menuResult.action)
+    {
+    case MenuResult::Action::EXIT:
+        glfwSetWindowShouldClose(appWindow.getWindowPtr(), true);
+        break;
+    case MenuResult::Action::START:
+        lastGameSettings = menuResult.settings;
+        startGame(lastGameSettings);
+        currentScreen = Screen::GAME;
+        break;
+    case MenuResult::Action::NONE:
+        break;
+    default:
+        assert(false);
+        break;
+    }
+}
+
+void Application::renderGame(const ViewportLayout& layoutInfo)
+{
+    if (pauseTime > 0)
+    {
+        pauseTime -= deltaTime;
+    }
+    else
+    {
+        receiveEvent();
+    }
+
+    if (tableView.has_value())
+    {
+        tableView.value().drawText(layoutInfo);
+    }
+
+    ImGui::SetNextWindowCollapsed(true, ImGuiCond_Once);
+    ImGui::Begin("DEBUGLOG");
+    ImGui::BeginChild("LOGSCROLL");
+    for (const auto& line : eventLog) ImGui::TextUnformatted(line.c_str());
+    if (ImGui::GetScrollY() >= ImGui::GetScrollMaxY()) ImGui::SetScrollHereY(1.0f);
+    ImGui::EndChild();
+    ImGui::End();
+    actionHud.draw(layoutInfo, actionRequest);
+}
+
+void Application::drawScene(std::vector<SpriteDrawData>& drawDatas)
+{
+    customFramebuffer.drawToFramebuffer();
+    drawDatas.clear();
+
+    if (tableView.has_value())
+    {
+        tableView.value().appendSprites(drawDatas);
+    }
+
+    for (const auto& d : drawDatas)
+    {
+        spriteRenderer.draw(d);
+    }
+}
+
 Application::Application() 
     : spriteRenderer(resourceManager.loadShaderProgram(ShaderProgramNames::SPRITE_PROGRAM, FileNames::SPRITE_VERTEX_SHADER, FileNames::SPRITE_FRAGMENT_SHADER))
 {
@@ -192,19 +264,6 @@ Application::Application()
 void Application::startRenderLoop()
 {
     std::vector<SpriteDrawData> drawDatas{};
-
-    GameSettings testSettings{
-        .isMultiplayer{false },
-        .isHost{true},
-        .nickname{"TESTGUI"},
-        .ipAddress{"127.0.0.1"},
-        .port{1234},
-        .startingChips{3000},
-        .playerCount{8}
-    };
-
-    startGame(testSettings);
-
 
 
     // render loop
@@ -222,49 +281,27 @@ void Application::startRenderLoop()
         // input
         // -----
         processInput();
-
-        if (pauseTime > 0)
-        {
-            pauseTime -= deltaTime;
-        }
-        else
-        {
-            receiveEvent();
-        }
-
+        
         int display_w, display_h;
         glfwGetFramebufferSize(appWindow.getWindowPtr(), &display_w, &display_h);
         auto layoutInfo{ customFramebuffer.computeViewportLayout(display_w, display_h) };
-        if (tableView.has_value())
+
+
+        switch (currentScreen)
         {
-            tableView.value().drawText(layoutInfo);
+        case Application::Screen::MENU:
+            renderMenu(layoutInfo);
+            break;
+        case Application::Screen::GAME:
+            renderGame(layoutInfo);
+            break;
+        default:
+            assert(false);
+            break;
         }
 
-        ImGui::SetNextWindowCollapsed(true, ImGuiCond_Once);
-        ImGui::Begin("DEBUGLOG");
-        ImGui::BeginChild("LOGSCROLL");
-        for (const auto& line : eventLog) ImGui::TextUnformatted(line.c_str());
-        if (ImGui::GetScrollY() >= ImGui::GetScrollMaxY()) ImGui::SetScrollHereY(1.0f);
-        ImGui::EndChild();
-        ImGui::End();
 
-        actionHud.draw(layoutInfo, actionRequest);
-
-        customFramebuffer.drawToFramebuffer();
-
-        drawDatas.clear();
-
-
-
-        if (tableView.has_value())
-        {
-            tableView.value().appendSprites(drawDatas);
-        }
-
-        for (const auto& d : drawDatas)
-        {
-            spriteRenderer.draw(d);
-        }
+        drawScene(drawDatas);
 
         customFramebuffer.showInWindow(layoutInfo);
 

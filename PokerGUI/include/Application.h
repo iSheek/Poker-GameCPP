@@ -14,6 +14,7 @@
 #include "GameSettings.h"
 #include "TableView.h"
 #include "ActionHud.h"
+#include "MainMenu.h"
 #include <thread>
 
  /**
@@ -34,6 +35,17 @@ private:
     std::optional<TableView> tableView{};               ///< object representing a view of the table
     std::string localPlayerNick{};                      ///< our own's nickname
 
+    /**
+    * @brief Enum used to differentiate which screen should be shown
+    */
+    enum class Screen
+    {
+        MENU,
+        GAME
+    };
+    Screen currentScreen{Screen::MENU};                 ///< enum for application to know which screen should be shown currently
+    MainMenu mainMenu{};                                ///< object that takes care of drawing main menu
+    GameSettings lastGameSettings{};                    ///< last settings used in a game (saved for restart)
     ActionHud actionHud{};                              ///< object that takes care of the drawing of the hud when local player takes action
 
     EventQueue eventQueue{};                            ///< object responsible for queue of events, used in communication between rendering and receiving data
@@ -44,6 +56,8 @@ private:
     double lastTime{};                                  ///< time of the last frame
 
     double pauseTime{};                                 ///< time used for pausing (e.g. for showdown when cards are shown)
+
+
 
     // TODO REMOVE
     std::vector<std::string> eventLog{};
@@ -63,6 +77,24 @@ private:
     * @brief Helper method that tries to receive and event from the queue and uses visitor to properly handle it
     */
     void receiveEvent();
+
+    /**
+    * @brief Helper method that renders when current screen is in menu
+    * @param layoutInfo info regarding real window's size
+    */
+    void renderMenu(const ViewportLayout& layoutInfo);
+
+    /**
+    * @brief Helper method that renders when current screen is in game
+    * @param layoutInfo info regarding real window's size
+    */
+    void renderGame(const ViewportLayout& layoutInfo);
+
+    /**
+    * @brief Helper method that draws sprites from the current scene
+    * @param drawDatas vector containing all sprites to be drawn
+    */
+    void drawScene(std::vector<SpriteDrawData>& drawDatas);
 
 public:
     /**

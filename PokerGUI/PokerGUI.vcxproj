@@ -164,6 +164,7 @@ xcopy /E /I /Y "$(ProjectDir)data" "$(OutDir)data"</Command>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\ActionHud.cpp" />
+    <ClCompile Include="src\MainMenu.cpp" />
     <ClCompile Include="src\TableView.cpp" />
     <ClCompile Include="src\Application.cpp" />
     <ClCompile Include="src\AppWindow.cpp" />

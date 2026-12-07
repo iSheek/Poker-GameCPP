@@ -5,9 +5,13 @@
  * @brief File containing constant values for GUI
  */
 
+#include "LibConstants.h"
 #include <glm/glm.hpp>
 #include <imgui.h>
 #include <array>
+#include <string>
+#include <limits>
+#include <cstdint>
 
 namespace GUIConstants
 {
@@ -19,6 +23,13 @@ namespace GUIConstants
 	inline constexpr int MAX_PLAYERS{ 8 };
 	static_assert(MIN_PLAYERS <= MAX_PLAYERS);
 
+	inline constexpr int MIN_STARTING_CHIPS{ 100 };
+	inline constexpr int MAX_STARTING_CHIPS{ 10'000 };
+
+	inline constexpr int MIN_PORT{ 1024 };	// 1024 since ports lower than that are used for OS
+	inline constexpr int MAX_PORT{std::numeric_limits<std::uint16_t>::max()}; // uint16_max since boost.asio takes unsigned short for port
+
+	inline constexpr size_t ADDRESS_BUFFER_SIZE{ 128 };
 	/**
 	* @brief shader names for ResourceManager
 	*/
@@ -61,6 +72,35 @@ namespace GUIConstants
 		inline constexpr int WIDTH{ static_cast<int>(right) };
 		inline constexpr int HEIGHT{ static_cast<int>(up) };
 	};
+
+
+	namespace Menu
+	{
+		inline constexpr float WIDTH{ 300.0f };
+		inline constexpr float HEIGHT{ 200.0f };
+		static_assert(WIDTH <= VirtualResolution::WIDTH);
+		static_assert(HEIGHT <= VirtualResolution::HEIGHT);
+		
+		inline constexpr Cstr SINGLEPLAYER_BUTTON_TEXT{ "SINGLEPLAYER" };
+		inline constexpr Cstr MULTIPLAYER_BUTTON_TEXT{ "MULTIPLAYER" };
+		inline constexpr Cstr JOIN_BUTTON_TEXT{ "JOIN" };
+		inline constexpr Cstr HOST_BUTTON_TEXT{ "HOST" };
+		inline constexpr Cstr SETTINGS_BUTTON_TEXT{ "SETTINGS" };
+		inline constexpr Cstr EXIT_BUTTON_TEXT{ "EXIT" };
+		inline constexpr Cstr ADDRESS_LABEL{ "SERVER ADDRESS" };
+
+		inline constexpr Cstr NICKNAME_LABEL{ "NICKNAME" };
+		inline constexpr Cstr BOT_COUNT_LABEL{ "BOT COUNT" };
+		inline constexpr Cstr PLAYER_COUNT_LABEL{ "PLAYERS" };
+		inline constexpr Cstr STARTING_CHIPS_LABEL{ "STARTING CHIPS" };
+		inline constexpr Cstr PORT_LABEL{ "PORT" };
+	
+		inline constexpr Cstr START_LABEL{ "START" };
+		inline constexpr Cstr BACK_LABEL{ "BACK" };
+
+
+		inline constexpr Cstr EMPTY_ADDRESS_MESSAGE{ "ERROR ADDRESS FIELD IS EMPTY" };
+	}
 
 	/**
 	* @brief names of folders
