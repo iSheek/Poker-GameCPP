@@ -24,4 +24,16 @@ namespace NickUtils
 		}
 		return false;
 	}
+
+	/**
+	* @brief Function that returns message that given nickname is invalid 
+	* @return string containing message that given nickname is invalid
+	*/
+	inline std::string getInvalidNickMessage()
+	{
+		std::string toReturn{ "INVALID NICKNAME (only letters and max "};
+		toReturn += std::to_string(LibConstants::MAX_NICK_LENGTH);
+		toReturn += " letters)";
+		return toReturn;
+	}
 }
