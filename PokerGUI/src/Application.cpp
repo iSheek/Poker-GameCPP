@@ -123,14 +123,16 @@ namespace {
 }
 
 void Application::processInput()
-{   // TODO COMMA CLOSES WINDOW ONLY FOR TESTING
-    if (glfwGetKey(appWindow.getWindowPtr(), GLFW_KEY_COMMA) == GLFW_PRESS)
+{
+    if (ImGui::GetIO().WantTextInput) return;
+#ifndef NDEBUG
+    // TODO COMMA CLOSES WINDOW ONLY FOR TESTING
+    if (ImGui::IsKeyPressed(ImGuiKey_Comma, false))
     {
         glfwSetWindowShouldClose(appWindow.getWindowPtr(), true);
     }
-    
-    // TODO SET UP SO YOU DONT HAVE TO PRESS SO QUICKLY
-    if (glfwGetKey(appWindow.getWindowPtr(), GLFW_KEY_F11) == GLFW_PRESS)
+#endif
+    if (ImGui::IsKeyPressed(ImGuiKey_F11, false))
     {
         appWindow.switchScreenMode();
     }
