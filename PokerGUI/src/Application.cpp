@@ -31,6 +31,7 @@ namespace {
         const std::string& localNicknameRef;
         double& pauseTimeRef;
         ActionHud& actionHudRef;
+        std::optional<GameEndStatus>& gameEndStatusRef;
 
         void operator()(const TableStateEvent& event)
         {
@@ -102,6 +103,7 @@ namespace {
             std::string toPush{ "GAME END: " };
             toPush += GameEndStatusFormatter::getStringFromStatus(event.gameEndStatus);
             eventLogRef.push_back(toPush);
+            gameEndStatusRef.emplace(event.gameEndStatus);
         }
         void operator()(ActionRequestEvent& event)
         {
@@ -136,17 +138,8 @@ void Application::processInput()
 
 void Application::startGame(const GameSettings& gameSettings)
 {
-    if (jThread.joinable())
-    {
-        jThread.request_stop();
-        jThread.join();
-    }
+    resetGame();
     localPlayerNick = gameSettings.nickname;
-    tableView.reset();
-    actionRequest.reset();
-    pauseTime = 0.0;
-    eventLog.clear();
-    while (eventQueue.tryRetrieve() != std::nullopt) {}   // cleaning queue from previous game
     jThread = std::jthread([this, gameSettings](std::stop_token stopToken) {
         try {
             std::shared_ptr<IPlayerChannel> playerChannel{ std::make_shared<GUIPlayerChannel>(eventQueue, stopToken) };
@@ -182,7 +175,8 @@ void Application::receiveEvent()
         .resourceManagerRef = resourceManager,
         .localNicknameRef = localPlayerNick,
         .pauseTimeRef = pauseTime,
-        .actionHudRef = actionHud
+        .actionHudRef = actionHud,
+        .gameEndStatusRef = gameEndStatus
     };
 
     std::visit(visitor, retrievedEvent.value());
@@ -234,6 +228,8 @@ void Application::renderGame(const ViewportLayout& layoutInfo)
     ImGui::EndChild();
     ImGui::End();
     actionHud.draw(layoutInfo, actionRequest);
+
+    drawEndGameOptions(layoutInfo);
 }
 
 void Application::drawScene(std::vector<SpriteDrawData>& drawDatas)
@@ -250,6 +246,58 @@ void Application::drawScene(std::vector<SpriteDrawData>& drawDatas)
     {
         spriteRenderer.draw(d);
     }
+}
+
+void Application::drawEndGameOptions(const ViewportLayout& layoutInfo)
+{
+    if (!gameEndStatus.has_value()) return;
+
+    auto position{ layoutInfo.getImGuiPosition({ VirtualResolution::WIDTH / 2, VirtualResolution::HEIGHT / 2 }) };
+
+    ImGui::SetNextWindowPos({ position.x, position.y }, ImGuiCond_Always, { 0.5f, 0.5f });
+    ImGui::SetNextWindowSize({ EndGameOverlay::WIDTH * layoutInfo.scale, EndGameOverlay::HEIGHT * layoutInfo.scale });
+
+    ImGui::Begin("##ENDGAMEOPTIONS", nullptr,
+        ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
+
+    ImVec2 buttonSize{ ImGui::GetContentRegionAvail().x/2, 0 };
+
+    if (gameEndStatus.value() == GameEndStatus::LOSE)
+    {
+        ImGui::TextUnformatted(EndGameOverlay::LOST_TEXT);
+    }
+    else if (gameEndStatus.value() == GameEndStatus::WIN)
+    {
+        ImGui::TextUnformatted(EndGameOverlay::WIN_TEXT);
+    }
+
+    if (ImGui::Button(EndGameOverlay::RESTART_BUTTON_TEXT, buttonSize))
+    {
+        startGame(lastGameSettings);
+    }
+    ImGui::SameLine();
+    if (ImGui::Button(EndGameOverlay::MAIN_MENU_BUTTON_TEXT, buttonSize))
+    {
+        resetGame();
+        currentScreen = Screen::MENU;
+    }
+    ImGui::End();
+}
+
+void Application::resetGame()
+{
+    if (jThread.joinable())
+    {
+        jThread.request_stop();
+        jThread.join();
+    }
+    tableView.reset();
+    actionRequest.reset();
+    pauseTime = 0.0;
+    gameEndStatus.reset();
+    eventLog.clear();
+    while (eventQueue.tryRetrieve() != std::nullopt) {}   // cleaning queue from previous game
+
 }
 
 Application::Application() 

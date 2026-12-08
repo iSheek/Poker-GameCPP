@@ -75,6 +75,7 @@ MenuResult MainMenu::drawSingleplayer()
 		settings.startingChips = chosenStartingChips;
 		settings.port = chosenPort;
 
+		currentTab = MenuTab::MAIN;
 		return MenuResult{
 			.action = MenuResult::Action::START,
 			.settings = settings
@@ -149,6 +150,7 @@ MenuResult MainMenu::drawHost()
 		settings.startingChips = chosenStartingChips;
 		settings.port = chosenPort;
 
+		currentTab = MenuTab::MAIN;
 		return MenuResult{
 			.action = MenuResult::Action::START,
 			.settings = settings
@@ -202,6 +204,7 @@ MenuResult MainMenu::drawJoin()
 		settings.nickname = nicknameBuffer;
 		settings.port = chosenPort;
 
+		currentTab = MenuTab::MAIN;
 		return MenuResult{
 			.action = MenuResult::Action::START,
 			.settings = settings

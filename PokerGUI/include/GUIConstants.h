@@ -381,4 +381,17 @@ namespace GUIConstants
 		static_assert((SLIDER_WIDTH_PERCENT + INPUT_WIDTH_PERCENT) < 1.0f);
 	}
 
+	namespace EndGameOverlay
+	{
+		inline constexpr float WIDTH{ 300.0f };
+		inline constexpr float HEIGHT{ 200.0f };
+		static_assert(WIDTH <= VirtualResolution::WIDTH);
+		static_assert(HEIGHT <= VirtualResolution::HEIGHT);
+
+		inline constexpr Cstr LOST_TEXT{ "LOSE! YOU LOST ALL CHIPS" };
+		inline constexpr Cstr WIN_TEXT{ "WIN! YOU ARE THE ONLY ONE WITH CHIPS" };
+		inline constexpr Cstr RESTART_BUTTON_TEXT{ "RESTART" };
+		inline constexpr Cstr MAIN_MENU_BUTTON_TEXT{ "MAIN MENU" };
+	}
+
 }
