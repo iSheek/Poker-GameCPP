@@ -142,6 +142,7 @@ GameEndStatus GameApplication::startSingleplayer()
 		manager.addPlayer(bot);
 	}
 
+	manager.shufflePlayers();
 	while (true)
 	{
 		if (stopToken.stop_requested())
