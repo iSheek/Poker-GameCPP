@@ -46,6 +46,7 @@ private:
     Screen currentScreen{Screen::MENU};                 ///< enum for application to know which screen should be shown currently
     MainMenu mainMenu{};                                ///< object that takes care of drawing main menu
     GameSettings lastGameSettings{};                    ///< last settings used in a game (saved for restart)
+    std::optional<GameEndStatus> gameEndStatus{};       ///< object with info about status of the end of the game, the end game overlay is shown when object has a value
     ActionHud actionHud{};                              ///< object that takes care of the drawing of the hud when local player takes action
 
     EventQueue eventQueue{};                            ///< object responsible for queue of events, used in communication between rendering and receiving data
@@ -95,6 +96,17 @@ private:
     * @param drawDatas vector containing all sprites to be drawn
     */
     void drawScene(std::vector<SpriteDrawData>& drawDatas);
+
+    /**
+    * @brief Helper method that draws overlay for the options after the end of the game
+    * @param layoutInfo info regarding real window's size
+    */
+    void drawEndGameOptions(const ViewportLayout& layoutInfo);
+
+    /**
+    * @brief Helper method that clears everything regarding the game (should be used before every new game and when returning to the menu), it closes game thread
+    */
+    void resetGame();
 
 public:
     /**
