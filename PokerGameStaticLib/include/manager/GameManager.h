@@ -9,8 +9,10 @@
 #include "PlayerLogicParent.h"
 #include "IOutputHandler.h"
 #include "TableState.h"
+#include <algorithm>
 #include <memory>
 #include <vector>
+#include <random>
 
 /**
  * @brief Class representing the game dealer and manager
@@ -81,5 +83,17 @@ public:
 	int getCurrentPlayerCount()
 	{
 		return static_cast<int>(this->pPlayers.size());
+	}
+
+	/**
+	* @brief Method that shuffles players, called once after adding all players (used to randomize who starts as SB)
+	*/
+	void shufflePlayers()
+	{
+		std::random_device rd{};
+		std::mt19937 mt{};
+		mt.seed(rd());
+
+		std::shuffle(pPlayers.begin(), pPlayers.end(), mt);
 	}
 };

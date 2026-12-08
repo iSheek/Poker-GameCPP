@@ -74,6 +74,7 @@ void ServerManager::startGame(int startingChips)
 		this->manager.addOutputHandler(pNetworkPlayerChannel);
 	}
 
+	manager.shufflePlayers();
 	while (true)
 	{
 		this->manager.playRound();
