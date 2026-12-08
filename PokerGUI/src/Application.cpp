@@ -136,6 +136,20 @@ void Application::processInput()
     {
         appWindow.switchScreenMode();
     }
+
+    if (ImGui::IsKeyPressed(ImGuiKey_Escape, false) && currentScreen == Screen::GAME && !gameEndStatus.has_value())
+    {
+        if (!isPaused)
+        {
+            pauseMenu.resetToMainTab();
+            isPaused = true;
+        }
+        else
+        {
+            isPaused = false;
+        }
+    }
+
 }
 
 void Application::startGame(const GameSettings& gameSettings)
@@ -208,15 +222,18 @@ void Application::renderMenu(const ViewportLayout& layoutInfo)
 
 void Application::renderGame(const ViewportLayout& layoutInfo)
 {
-    if (pauseTime > 0)
+    bool isGameFrozen{ isPaused && !lastGameSettings.isMultiplayer};
+    if (!isGameFrozen)
     {
-        pauseTime -= deltaTime;
+        if (pauseTime > 0)
+        {
+            pauseTime -= deltaTime;
+        }
+        else
+        {
+            receiveEvent();
+        }
     }
-    else
-    {
-        receiveEvent();
-    }
-
     if (tableView.has_value())
     {
         tableView.value().drawText(layoutInfo);
@@ -229,8 +246,30 @@ void Application::renderGame(const ViewportLayout& layoutInfo)
     if (ImGui::GetScrollY() >= ImGui::GetScrollMaxY()) ImGui::SetScrollHereY(1.0f);
     ImGui::EndChild();
     ImGui::End();
-    actionHud.draw(layoutInfo, actionRequest);
-
+    
+    if (!isPaused)
+    {
+        actionHud.draw(layoutInfo, actionRequest);
+    }
+    else
+    {
+        PauseMenu::Action pauseResult = pauseMenu.draw(layoutInfo);
+        switch (pauseResult)
+        {
+        case PauseMenu::Action::NONE:
+            break;
+        case PauseMenu::Action::RESUME:
+            isPaused = false;
+            break;
+        case PauseMenu::Action::RETURN_TO_MAIN_MENU:
+            currentScreen = Screen::MENU;
+            resetGame();
+            break;
+        default:
+            assert(false);
+            break;
+        }
+    }
     drawEndGameOptions(layoutInfo);
 }
 
@@ -293,6 +332,7 @@ void Application::resetGame()
         jThread.request_stop();
         jThread.join();
     }
+    isPaused = false;
     tableView.reset();
     actionRequest.reset();
     pauseTime = 0.0;

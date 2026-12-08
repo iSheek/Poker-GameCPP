@@ -6,6 +6,8 @@
  */
 
 #include "LibConstants.h"
+#include "HandScore.h"
+#include "Cards.h"
 #include <glm/glm.hpp>
 #include <imgui.h>
 #include <array>
@@ -187,18 +189,17 @@ namespace GUIConstants
 			Denomination{1, WHITE}
 		};
 
-		namespace {
-			constexpr bool isSortedDescending(const std::array<Denomination, DENOMINATIONS.size()> denominations)
+		// assertion that checks if DENOMINATIONS is in descending order
+		static_assert([](const std::array<Denomination, DENOMINATIONS.size()> denominations)
+		{
+			for (size_t i{ 1 }; i < denominations.size(); ++i)
 			{
-				for (size_t i{ 1 }; i < denominations.size(); ++i)
-				{
-					if (denominations[i - 1].value > denominations[i].value) continue;
-					return false;
-				}
-				return true;
+				if (denominations[i - 1].value > denominations[i].value) continue;
+				return false;
 			}
-			static_assert(isSortedDescending(DENOMINATIONS));
-		}
+			return true;
+		}(DENOMINATIONS));
+
 
 		inline constexpr int STACK_STEP{ 2 };
 		inline constexpr int MAX_CHIPS_IN_COLUMN{ 10 };
@@ -393,5 +394,122 @@ namespace GUIConstants
 		inline constexpr Cstr RESTART_BUTTON_TEXT{ "RESTART" };
 		inline constexpr Cstr MAIN_MENU_BUTTON_TEXT{ "MAIN MENU" };
 	}
+
+	namespace PauseConstants
+	{
+		inline constexpr float WIDTH{ 300.0f };
+		inline constexpr float HEIGHT{ 200.0f };
+		static_assert(WIDTH <= VirtualResolution::WIDTH);
+		static_assert(HEIGHT <= VirtualResolution::HEIGHT);
+
+		inline constexpr Cstr RESUME_BUTTON_TEXT{ "RESUME" };
+		inline constexpr Cstr HELP_BUTTON_TEXT{ "HELP" };
+		inline constexpr Cstr BACK_TO_MAIN_MENU_TEXT{ "RETURN TO MAIN MENU" };
+
+		inline constexpr Cstr BACK_BUTTON_TEXT{ "BACK" };
+		struct ExampleHand
+		{
+			PokerHand hand{PokerHand::HIGH_CARD};
+			std::array<Card, 5> exampleCards{};
+			Cstr description{};
+		};
+
+		inline constexpr std::array<ExampleHand, 10> EXAMPLE_HANDS{ {
+				{.hand = PokerHand::HIGH_CARD, .exampleCards = {{
+				{.suit = CardSuit::CLUBS, .rank = CardRank::KING},
+				{.suit = CardSuit::DIAMONDS, .rank = CardRank::FIVE},
+				{.suit = CardSuit::CLUBS, .rank = CardRank::TWO},
+				{.suit = CardSuit::HEARTS, .rank = CardRank::SEVEN},
+				{.suit = CardSuit::SPADES, .rank = CardRank::JACK}
+				}}, .description = "Highest value card"},
+
+				{.hand = PokerHand::ONE_PAIR, .exampleCards = {{
+				{.suit = CardSuit::DIAMONDS, .rank = CardRank::FOUR},
+				{.suit = CardSuit::CLUBS, .rank = CardRank::NINE},
+				{.suit = CardSuit::HEARTS, .rank = CardRank::JACK},
+				{.suit = CardSuit::CLUBS, .rank = CardRank::JACK},
+				{.suit = CardSuit::CLUBS, .rank = CardRank::FIVE}
+				}}, .description = "One pair of cards with the same rank"},
+
+				{.hand = PokerHand::TWO_PAIR, .exampleCards = {{
+				{.suit = CardSuit::SPADES, .rank = CardRank::TWO},
+				{.suit = CardSuit::DIAMONDS, .rank = CardRank::FIVE},
+				{.suit = CardSuit::HEARTS, .rank = CardRank::FIVE},
+				{.suit = CardSuit::CLUBS, .rank = CardRank::NINE},
+				{.suit = CardSuit::SPADES, .rank = CardRank::NINE}
+				}}, .description = "Two pairs of cards with the same rank"},
+
+				{.hand = PokerHand::THREE_OF_A_KIND, .exampleCards = {{
+				{.suit = CardSuit::CLUBS, .rank = CardRank::FIVE},
+				{.suit = CardSuit::HEARTS, .rank = CardRank::FIVE},
+				{.suit = CardSuit::SPADES, .rank = CardRank::FIVE},
+				{.suit = CardSuit::HEARTS, .rank = CardRank::THREE},
+				{.suit = CardSuit::CLUBS, .rank = CardRank::EIGHT}
+				}}, .description = "Three cards with the same rank"},
+
+				{.hand = PokerHand::STRAIGHT, .exampleCards = {{
+				{.suit = CardSuit::CLUBS, .rank = CardRank::FIVE},
+				{.suit = CardSuit::SPADES, .rank = CardRank::SIX},
+				{.suit = CardSuit::CLUBS, .rank = CardRank::SEVEN},
+				{.suit = CardSuit::DIAMONDS, .rank = CardRank::EIGHT},
+				{.suit = CardSuit::CLUBS, .rank = CardRank::NINE}
+				}}, .description = "Five cards of any suit in sequential order"},
+
+				{.hand = PokerHand::FLUSH, .exampleCards = {{
+				{.suit = CardSuit::CLUBS, .rank = CardRank::THREE},
+				{.suit = CardSuit::CLUBS, .rank = CardRank::QUEEN},
+				{.suit = CardSuit::CLUBS, .rank = CardRank::KING},
+				{.suit = CardSuit::CLUBS, .rank = CardRank::SEVEN},
+				{.suit = CardSuit::CLUBS, .rank = CardRank::FIVE}
+				}}, .description = "Five cards of the same suit in any order"},
+
+				{.hand = PokerHand::FULL_HOUSE, .exampleCards = {{
+				{.suit = CardSuit::DIAMONDS, .rank = CardRank::ACE},
+				{.suit = CardSuit::CLUBS, .rank = CardRank::ACE},
+				{.suit = CardSuit::SPADES, .rank = CardRank::ACE},
+				{.suit = CardSuit::HEARTS, .rank = CardRank::THREE},
+				{.suit = CardSuit::CLUBS, .rank = CardRank::THREE}
+				}}, .description = "Three of a kind and one pair"},
+
+				{.hand = PokerHand::FOUR_OF_A_KIND, .exampleCards = {{
+				{.suit = CardSuit::HEARTS, .rank = CardRank::KING},
+				{.suit = CardSuit::SPADES, .rank = CardRank::KING},
+				{.suit = CardSuit::CLUBS, .rank = CardRank::KING},
+				{.suit = CardSuit::DIAMONDS, .rank = CardRank::KING},
+				{.suit = CardSuit::CLUBS, .rank = CardRank::FIVE}
+				}}, .description = "Four cards with the same rank"},
+
+				{.hand = PokerHand::STRAIGHT_FLUSH, .exampleCards = {{
+				{.suit = CardSuit::DIAMONDS, .rank = CardRank::FIVE},
+				{.suit = CardSuit::DIAMONDS, .rank = CardRank::SIX},
+				{.suit = CardSuit::DIAMONDS, .rank = CardRank::SEVEN},
+				{.suit = CardSuit::DIAMONDS, .rank = CardRank::EIGHT},
+				{.suit = CardSuit::DIAMONDS, .rank = CardRank::NINE}
+				}}, .description = "Straight with the same suit"},
+
+				{.hand = PokerHand::ROYAL_FLUSH, .exampleCards = {{
+				{.suit = CardSuit::SPADES, .rank = CardRank::ACE},
+				{.suit = CardSuit::SPADES, .rank = CardRank::KING},
+				{.suit = CardSuit::SPADES, .rank = CardRank::QUEEN},
+				{.suit = CardSuit::SPADES, .rank = CardRank::JACK},
+				{.suit = CardSuit::SPADES, .rank = CardRank::TEN}
+				}}, .description = "Straight flush with ace, king, queen, jack and ten"}
+		} };
+
+		static_assert(static_cast<int>(PokerHand::ROYAL_FLUSH) == static_cast<int>(EXAMPLE_HANDS.size()));
+
+		// assertion that checks if array of example cards is in ascending order
+		static_assert([](const std::array<ExampleHand, EXAMPLE_HANDS.size()>& hands)
+			{
+				for (size_t i{ 1 }; i < hands.size(); ++i)
+				{
+					if (static_cast<int>(hands[i - 1].hand) < static_cast<int>(hands[i].hand)) continue;
+					return false;
+				}
+				return true;
+			}(EXAMPLE_HANDS));
+
+	}
+
 
 }

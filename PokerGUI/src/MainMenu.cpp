@@ -1,3 +1,7 @@
+/**
+ * @file MainMenu.cpp
+ * @brief File containing definition of MainMenu class' methods
+ */
 
 #include "MainMenu.h"
 #include "GUIConstants.h"

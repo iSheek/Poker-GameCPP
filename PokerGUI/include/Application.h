@@ -15,6 +15,7 @@
 #include "TableView.h"
 #include "ActionHud.h"
 #include "MainMenu.h"
+#include "PauseMenu.h"
 #include <thread>
 
  /**
@@ -48,6 +49,9 @@ private:
     GameSettings lastGameSettings{};                    ///< last settings used in a game (saved for restart)
     std::optional<GameEndStatus> gameEndStatus{};       ///< object with info about status of the end of the game, the end game overlay is shown when object has a value
     ActionHud actionHud{};                              ///< object that takes care of the drawing of the hud when local player takes action
+    PauseMenu pauseMenu{};                              ///< object that takes care of drawing pause menu
+    bool isPaused{ false };                             ///< flag that tells whether the game is paused
+
 
     EventQueue eventQueue{};                            ///< object responsible for queue of events, used in communication between rendering and receiving data
     std::optional<ActionRequestEvent> actionRequest{};  ///< space for pending request for action
