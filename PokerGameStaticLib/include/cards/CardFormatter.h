@@ -27,6 +27,17 @@ struct CardStrings
     {
         return this->cardRankStr + " " + this->cardSuitStr;
     }
+
+    /**
+    * @brief Function that returns short version of the string of the card
+    * @return short text version of the card
+    */
+    std::string shortCardString()
+    {
+        std::string toReturn{this->cardRankStr};
+        toReturn += this->cardSuitStr[0];
+        return toReturn;
+    }
 };
 
 
