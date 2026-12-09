@@ -20,6 +20,53 @@
 #include <string_view>
 #include <vector>
 
+void ClientNetworkManager::startRead()
+{
+	boost::asio::async_read_until(socket, receiveBuffer, '\n',
+		[this](const boost::system::error_code& error, std::size_t )
+		{
+			if (error) return;
+
+			std::istream is(&receiveBuffer);
+			std::string message;
+
+			std::getline(is, message);
+			try
+			{
+				nlohmann::json jReceived = nlohmann::json::parse(message);
+
+				NetworkCommand methodName = jReceived["method"].get<NetworkCommand>();
+
+				switch (methodName)
+				{
+				case NetworkCommand::RENDER_TABLE:
+					handleRenderTable(jReceived);
+					break;
+				case NetworkCommand::ON_PLAYER_ACTION:
+					handleOnPlayerAction(jReceived);
+					break;
+				case NetworkCommand::ON_COMMUNITY_CARD_DEALT:
+					handleOnCommunityCardDealt(jReceived);
+					break;
+				case NetworkCommand::REQUEST_ACTION:
+					handleRequestAction(jReceived);
+					break;
+				case NetworkCommand::ON_SHOWDOWN:
+					handleOnShowdown(jReceived);
+					break;
+				case NetworkCommand::UNKNOWN:
+				default:
+					break;
+				}
+			}
+			catch (const std::exception& e)
+			{
+				std::cout << "ERROR: " << e.what() << "\n";
+			}
+			startRead();
+		});
+}
+
 void ClientNetworkManager::handleRenderTable(const nlohmann::json& jReceived)
 {
 	try
@@ -103,53 +150,8 @@ void ClientNetworkManager::handleOnShowdown(const nlohmann::json& jReceived)
 
 void ClientNetworkManager::runLoop()
 {
-
-	while (this->isConnected)
-	{
-		boost::system::error_code error;
-		boost::asio::read_until(this->socket, this->receiveBuffer, '\n', error);
-
-		if (error) break;
-
-		std::istream is(&receiveBuffer);
-		std::string message;
-
-		std::getline(is, message);
-		try
-		{
-			nlohmann::json jReceived = nlohmann::json::parse(message);
-
-			NetworkCommand methodName = jReceived["method"].get<NetworkCommand>();
-
-			switch (methodName)
-			{
-			case NetworkCommand::RENDER_TABLE:
-				handleRenderTable(jReceived);
-				break;
-			case NetworkCommand::ON_PLAYER_ACTION:
-				handleOnPlayerAction(jReceived);
-				break;
-			case NetworkCommand::ON_COMMUNITY_CARD_DEALT:
-				handleOnCommunityCardDealt(jReceived);
-				break;
-			case NetworkCommand::REQUEST_ACTION:
-				handleRequestAction(jReceived);
-				break;
-			case NetworkCommand::ON_SHOWDOWN:
-				handleOnShowdown(jReceived);
-				break;
-			case NetworkCommand::UNKNOWN:
-			default:
-				break;
-			}
-		}
-		catch (const std::exception& e)
-		{
-			std::cout << "ERROR: " << e.what() << "\n";
-		}
-
-
-	}
+	startRead();
+	ioContext.run();
 }
 
 boost::system::error_code ClientNetworkManager::tryToConnectToServer(std::string_view ipAddress, int port, std::string_view nickname)
@@ -191,8 +193,6 @@ boost::system::error_code ClientNetworkManager::tryToConnectToServer(std::string
 		std::cout << "ERROR: " << e.what() << "\n";
 		return boost::asio::error::invalid_argument;	// error enum implicitly converts to error_code
 	}
-
-	this->isConnected = true;
 
 	return boost::system::error_code{};
 }
