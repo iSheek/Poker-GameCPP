@@ -152,36 +152,48 @@ void ClientNetworkManager::runLoop()
 	}
 }
 
-void ClientNetworkManager::tryToConnectToServer(std::string_view ipAddress, const int& port, std::string_view nickname)
+boost::system::error_code ClientNetworkManager::tryToConnectToServer(std::string_view ipAddress, int port, std::string_view nickname)
 {
 	boost::system::error_code error;
-
-	this->socket.connect(boost::asio::ip::tcp::endpoint
-	(boost::asio::ip::make_address(ipAddress), port), error);
+	boost::asio::ip::tcp::resolver resolver{socket.get_executor()};
+	auto resolved = resolver.resolve(boost::asio::ip::tcp::v4(), ipAddress, std::to_string(port), error);
 
 	if (error)
 	{
-		std::cout << "ERROR: " << error.message() << "\n";
+		return error;
 	}
-	else
+
+	boost::asio::connect(this->socket, resolved, error);
+
+	if (error)
 	{
-		this->isConnected = true;
-		
-		PublicPlayerInfo playerInfo;
-		playerInfo.name = nickname;
-		try
-		{
-			nlohmann::json jSend;
+		return error;
+	}
 
-			jSend = playerInfo;
-			std::string message = jSend.dump() + '\n';
+	
+	PublicPlayerInfo playerInfo;
+	playerInfo.name = nickname;
+	try
+	{
+		nlohmann::json jSend;
 
-			boost::asio::write(this->socket, boost::asio::buffer(message), error);
-		}
-		catch (const std::exception& e)
+		jSend = playerInfo;
+		std::string message = jSend.dump() + '\n';
+
+		boost::asio::write(this->socket, boost::asio::buffer(message), error);
+		if (error)
 		{
-			std::cout << "ERROR: " << e.what() << "\n";
+			return error;
 		}
 	}
+	catch (const std::exception& e)
+	{
+		std::cout << "ERROR: " << e.what() << "\n";
+		return boost::asio::error::invalid_argument;	// error enum implicitly converts to error_code
+	}
+
+	this->isConnected = true;
+
+	return boost::system::error_code{};
 }
 
