@@ -137,7 +137,7 @@ void Application::processInput()
         appWindow.switchScreenMode();
     }
 
-    if (ImGui::IsKeyPressed(ImGuiKey_Escape, false) && currentScreen == Screen::GAME && !gameEndStatus.has_value())
+    if (ImGui::IsKeyPressed(ImGuiKey_Escape, false) && currentScreen == Screen::GAME && !gameEndStatus.has_value() && tableView.has_value())
     {
         if (!isPaused)
         {
@@ -160,7 +160,15 @@ void Application::startGame(const GameSettings& gameSettings)
         try {
             std::shared_ptr<IPlayerChannel> playerChannel{ std::make_shared<GUIPlayerChannel>(eventQueue, stopToken) };
             GameApplication gameApp{ gameSettings, playerChannel, stopToken };
-            auto result{ gameApp.startSingleplayer() };
+            GameEndStatus result{};
+            if (gameSettings.isMultiplayer)
+            {
+                result = gameApp.startMultiplayer();
+            }
+            else
+            {
+                result = gameApp.startSingleplayer();
+            }
             GameEndEvent endEvent
             {
                 .gameEndStatus = result
@@ -234,6 +242,13 @@ void Application::renderGame(const ViewportLayout& layoutInfo)
             receiveEvent();
         }
     }
+
+    if (lastGameSettings.isMultiplayer && !tableView.has_value() && !gameEndStatus.has_value())
+    {
+        drawWaitingForPlayers(layoutInfo);
+    }
+
+
     if (tableView.has_value())
     {
         tableView.value().drawText(layoutInfo);
@@ -303,20 +318,33 @@ void Application::drawEndGameOptions(const ViewportLayout& layoutInfo)
 
     ImVec2 buttonSize{ ImGui::GetContentRegionAvail().x/2, 0 };
 
-    if (gameEndStatus.value() == GameEndStatus::LOSE)
+    switch (gameEndStatus.value())
     {
+    case GameEndStatus::LOSE:
         ImGui::TextUnformatted(EndGameOverlay::LOST_TEXT);
-    }
-    else if (gameEndStatus.value() == GameEndStatus::WIN)
-    {
+        break;
+    case GameEndStatus::WIN:
         ImGui::TextUnformatted(EndGameOverlay::WIN_TEXT);
+        break;
+    case GameEndStatus::FAILED_TO_CONNECT:
+        ImGui::TextUnformatted(EndGameOverlay::FAILED_TO_CONNECT_TEXT);
+        break;
+    case GameEndStatus::CONNECTION_LOST:
+        ImGui::TextUnformatted(EndGameOverlay::CONNECTION_LOST_TEXT);
+        break;
+    case GameEndStatus::INTERRUPTED:
+        assert(false);
+        break;
     }
 
-    if (ImGui::Button(EndGameOverlay::RESTART_BUTTON_TEXT, buttonSize))
+    if (!lastGameSettings.isMultiplayer || gameEndStatus.value() == GameEndStatus::FAILED_TO_CONNECT)
     {
-        startGame(lastGameSettings);
+        if (ImGui::Button(lastGameSettings.isMultiplayer? EndGameOverlay::RETRY_BUTTON_TEXT : EndGameOverlay::RESTART_BUTTON_TEXT, buttonSize))
+        {
+            startGame(lastGameSettings);
+        }
+        ImGui::SameLine();
     }
-    ImGui::SameLine();
     if (ImGui::Button(EndGameOverlay::MAIN_MENU_BUTTON_TEXT, buttonSize))
     {
         resetGame();
@@ -340,6 +368,28 @@ void Application::resetGame()
     eventLog.clear();
     while (eventQueue.tryRetrieve() != std::nullopt) {}   // cleaning queue from previous game
 
+}
+
+void Application::drawWaitingForPlayers(const ViewportLayout& layoutInfo)
+{
+    auto position{ layoutInfo.getImGuiPosition({ VirtualResolution::WIDTH / 2, VirtualResolution::HEIGHT / 2 }) };
+    ImGui::SetNextWindowPos({ position.x, position.y }, ImGuiCond_Always, { 0.5f, 0.5f });
+    ImGui::SetNextWindowSize({ WaitingForPlayersOverlay::WIDTH * layoutInfo.scale, WaitingForPlayersOverlay::HEIGHT * layoutInfo.scale });
+
+    ImGui::Begin("##CONNECTING", nullptr,
+        ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
+
+    ImGui::TextUnformatted(WaitingForPlayersOverlay::WAITING_FOR_PLAYERS_TEXT);
+
+    ImVec2 buttonSize{ ImGui::GetContentRegionAvail().x / 2, 0 };
+
+    if (ImGui::Button(WaitingForPlayersOverlay::CANCEL_BUTTON_TEXT, buttonSize))
+    {
+        // TODO FIX: CANCEL COULD FREEZE WINDOW - FIX DURING CHANGING ASYNC_CONNECT WITH TIMER
+        resetGame();
+        currentScreen = Screen::MENU;
+    }
+    ImGui::End();
 }
 
 Application::Application() 

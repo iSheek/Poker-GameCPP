@@ -93,12 +93,12 @@ MenuResult MainMenu::drawChooseMultiplayer()
 {
 	ImVec2 buttonSize{ ImGui::GetContentRegionAvail().x / 2, 0 };
 
-	ImGui::BeginDisabled();
 	if (ImGui::Button(Menu::JOIN_BUTTON_TEXT, buttonSize))
 	{
 		currentTab = MenuTab::JOIN;
 	}
 	ImGui::SameLine();
+	ImGui::BeginDisabled();
 	if (ImGui::Button(Menu::HOST_BUTTON_TEXT, buttonSize))
 	{
 		currentTab = MenuTab::HOST;
