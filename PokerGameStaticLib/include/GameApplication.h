@@ -59,6 +59,7 @@ public:
 	 * @details Initializes a local TexasHoldemManager, creates a human player and the requested
 	 * number of bot players, and runs the local game loop until the player wins or runs out of chips.
 	 * @throws runtime_error when something went wrong with finding .exe path and data directory
+	 * @return status of how game ended (or if something went wrong)
 	 */
 	GameEndStatus startSingleplayer();
 
@@ -67,7 +68,8 @@ public:
 	 * @details If the user chose to host, it spins up a ServerManager in a background thread.
 	 * Afterward, it initializes a ClientNetworkManager to connect to the specified IP and port
 	 * (either locally hosted or remote) and enters the network event loop.
+	 * @return status of how game ended (or if something went wrong)
 	 */
-	void startMultiplayer();
+	GameEndStatus startMultiplayer();
 
 };

@@ -19,8 +19,11 @@ namespace GameEndStatusFormatter
 		case GameEndStatus::INTERRUPTED:
 			toReturn = "INTERRUPTED";
 			break;
-		default:
-			toReturn = "ERRORSTATUS";
+		case GameEndStatus::CONNECTION_LOST:
+			toReturn = "CONNECTION LOST";
+			break;
+		case GameEndStatus::FAILED_TO_CONNECT:
+			toReturn = "FAILED TO CONNECT";
 			break;
 		}
 		return toReturn;
