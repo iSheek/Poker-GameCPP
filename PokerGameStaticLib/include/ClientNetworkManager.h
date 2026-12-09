@@ -35,13 +35,17 @@
 class ClientNetworkManager
 {
 private:
-	boost::asio::ip::tcp::socket socket;	///< socket from Boost.Asio for connecting to the server
-
+	boost::asio::ip::tcp::socket socket;				///< socket from Boost.Asio for connecting to the server
+	boost::asio::io_context& ioContext;					///< io_context from Boost.Asio, context has to live longer than object
 	std::shared_ptr<IPlayerChannel> pPlayerChannel{};	///< pointer to the handler responsible for inputting and outputting
 
 	boost::asio::streambuf receiveBuffer{};				///< buffer responsible for receiving data from the server
 
-	bool isConnected{ false };							///< boolean for checking whether we are successfully connected to the server
+	/**
+	* @brief Helper method that starts reading from the socket asynchronously
+	* @details After handling the message this method assigns another read (chain), after an error it stops
+	*/
+	void startRead();
 
 public:
 
@@ -53,7 +57,7 @@ public:
 	 */
 	ClientNetworkManager(
 		boost::asio::io_context& io_context,
-		std::shared_ptr<IPlayerChannel> pPlayerChannel) : socket(io_context), pPlayerChannel(pPlayerChannel)
+		std::shared_ptr<IPlayerChannel> pPlayerChannel) : socket(io_context), ioContext(io_context), pPlayerChannel(pPlayerChannel)
 	{}
 
 	/**
@@ -107,9 +111,7 @@ public:
 	/**
 	 * @brief The main network listening loop for the client.
 	 *
-	 * @details Continuously waits for and reads incoming messages from the server over
-	 * the socket. It parses each message as JSON, determines the NetworkCommand method,
-	 * and routes the payload to the appropriate handler function.
+	 * @details assigns first read and starts event loop, returns if disconnected or stop()
 	 */
 	void runLoop();
 
