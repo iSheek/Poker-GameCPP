@@ -112,6 +112,12 @@ private:
     */
     void resetGame();
 
+    /**
+    * @brief Helper method that draws on screen that program waits for connection
+    * @param layoutInfo info regarding real window's size
+    */
+    void drawWaitingForPlayers(const ViewportLayout& layoutInfo);
+
 public:
     /**
     * @brief Main constructor of the class

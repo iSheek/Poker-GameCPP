@@ -32,6 +32,8 @@ namespace GUIConstants
 	inline constexpr int MAX_PORT{std::numeric_limits<std::uint16_t>::max()}; // uint16_max since boost.asio takes unsigned short for port
 
 	inline constexpr size_t ADDRESS_BUFFER_SIZE{ 128 };
+
+
 	/**
 	* @brief shader names for ResourceManager
 	*/
@@ -393,6 +395,17 @@ namespace GUIConstants
 		inline constexpr Cstr WIN_TEXT{ "WIN! YOU ARE THE ONLY ONE WITH CHIPS" };
 		inline constexpr Cstr RESTART_BUTTON_TEXT{ "RESTART" };
 		inline constexpr Cstr MAIN_MENU_BUTTON_TEXT{ "MAIN MENU" };
+		inline constexpr Cstr FAILED_TO_CONNECT_TEXT{ "FAILED TO CONNECT" };
+		inline constexpr Cstr CONNECTION_LOST_TEXT{ "CONNECTION LOST" };
+		inline constexpr Cstr RETRY_BUTTON_TEXT{ "RETRY" };
+	}
+
+	namespace WaitingForPlayersOverlay
+	{
+		inline constexpr float WIDTH{ 300.0f };
+		inline constexpr float HEIGHT{ 200.0f };
+		inline constexpr Cstr WAITING_FOR_PLAYERS_TEXT{ "WAITING FOR PLAYERS..." };
+		inline constexpr Cstr CANCEL_BUTTON_TEXT{ "CANCEL" };
 	}
 
 	namespace PauseConstants

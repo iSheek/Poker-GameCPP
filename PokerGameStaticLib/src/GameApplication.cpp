@@ -26,6 +26,7 @@
 #include <fstream>
 #include <sstream>
 #include <unordered_set>
+#include <stop_token>
 
 namespace
 {
@@ -192,6 +193,12 @@ GameEndStatus GameApplication::startMultiplayer()
 
 	ClientNetworkManager networkManager{ ioContext, pHandler };
 
+	std::stop_callback stopCallback{ stopToken, [&ioContext]() {
+			ioContext.stop();
+		} 
+	};
+	
+	// TODO change after changing host
 	std::this_thread::sleep_for(std::chrono::milliseconds(500)); // wait to let the server turn on
 
 	auto error{ networkManager.tryToConnectToServer(this->ipAddress, this->port, this->playerName) };
@@ -204,8 +211,13 @@ GameEndStatus GameApplication::startMultiplayer()
 
 	networkManager.runLoop();
 
+	// TODO FIX: fix during changing host
 	if(this->isHost) pServerThread->join();
 
+	if (stopToken.stop_requested())
+	{
+		return GameEndStatus::INTERRUPTED;
+	}
 	// TODO CHANGE TO REAL WIN/LOSE
 	return GameEndStatus::CONNECTION_LOST;
 }
