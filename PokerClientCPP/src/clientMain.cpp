@@ -108,7 +108,7 @@ int main()
 
 	if (settings.isMultiplayer)
 	{
-		gameApp.startMultiplayer();
+		result = gameApp.startMultiplayer();
 	}
 	else
 	{
@@ -127,6 +127,12 @@ int main()
 			break;
 		case GameEndStatus::INTERRUPTED:
 			std::cout << "GAME INTERRUPTED!\n";
+			break;
+		case GameEndStatus::CONNECTION_LOST:
+			std::cout << "CONNECTION LOST!\n";
+			break;
+		case GameEndStatus::FAILED_TO_CONNECT:
+			std::cout << "FAILED TO CONNECT!\n";
 			break;
 		}
 	}

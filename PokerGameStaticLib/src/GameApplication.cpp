@@ -168,7 +168,7 @@ GameEndStatus GameApplication::startSingleplayer()
 
 }
 
-void GameApplication::startMultiplayer()
+GameEndStatus GameApplication::startMultiplayer()
 {
 
 	if (this->isHost)
@@ -199,10 +199,13 @@ void GameApplication::startMultiplayer()
 	{
 		std::cerr << error.message() << '\n';
 		// TODO FIX: host server thread stays joinable (crash when thread is destructed)
-		return;
+		return GameEndStatus::FAILED_TO_CONNECT;
 	}
 
 	networkManager.runLoop();
 
 	if(this->isHost) pServerThread->join();
+
+	// TODO CHANGE TO REAL WIN/LOSE
+	return GameEndStatus::CONNECTION_LOST;
 }
