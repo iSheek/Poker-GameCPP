@@ -194,7 +194,13 @@ void GameApplication::startMultiplayer()
 
 	std::this_thread::sleep_for(std::chrono::milliseconds(500)); // wait to let the server turn on
 
-	networkManager.tryToConnectToServer(this->ipAddress, this->port, this->playerName);
+	auto error{ networkManager.tryToConnectToServer(this->ipAddress, this->port, this->playerName) };
+	if (error)
+	{
+		std::cerr << error.message() << '\n';
+		// TODO FIX: host server thread stays joinable (crash when thread is destructed)
+		return;
+	}
 
 	networkManager.runLoop();
 

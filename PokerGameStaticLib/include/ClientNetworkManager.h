@@ -116,14 +116,16 @@ public:
 	/**
 	 * @brief Attempts to establish a connection to the remote poker server.
 	 *
-	 * @details Uses Boost.Asio to connect to the specified IP address and port.
+	 * @details Uses Boost.Asio to connect to the specified address (uses resolver and only IPv4) and port.
 	 * Upon a successful connection, it serializes and sends the player's initial
 	 * public information (such as their nickname) to the server.
 	 *
-	 * @param ipAddress The IP address of the target server.
+	 * @param ipAddress The IP or domain address of the target server.
 	 * @param port The port number of the target server.
 	 * @param nickname The chosen display name for the local player.
+	 * 
+	 * @return boost::system::error_code with error code if something goes wrong, or without any if everything went good
 	 */
-	void tryToConnectToServer(std::string_view ipAddress, const int& port, std::string_view nickname);
+	boost::system::error_code tryToConnectToServer(std::string_view ipAddress, int port, std::string_view nickname);
 
 };
