@@ -397,6 +397,7 @@ namespace GUIConstants
 		inline constexpr Cstr MAIN_MENU_BUTTON_TEXT{ "MAIN MENU" };
 		inline constexpr Cstr FAILED_TO_CONNECT_TEXT{ "FAILED TO CONNECT" };
 		inline constexpr Cstr CONNECTION_LOST_TEXT{ "CONNECTION LOST" };
+		inline constexpr Cstr FAILED_TO_HOST_TEXT{ "FAILED TO HOST" };
 		inline constexpr Cstr RETRY_BUTTON_TEXT{ "RETRY" };
 	}
 

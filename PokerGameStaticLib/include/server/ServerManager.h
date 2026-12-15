@@ -29,42 +29,49 @@ private:
 	TexasHoldemManager manager;					///< manager of the game 
 	std::vector<PlayerNode> playerNodes{};		///< vector containing socket and info from every player
 	int playerCount{};							///< number of players
-	std::string ipAddress{};					///< ip address used for connecting to the server
-	int port{};									///< port used for connecting to the server
 	boost::asio::io_context io_context;			///< context from Boost.Asio that allows for I/O operations
 	boost::asio::ip::tcp::acceptor acceptor;	///< acceptor for TCP connection
+
+	/**
+	* @brief Helper method that starts accepting connections asynchronously, chains another accept until there is enough players or until operation is aborted
+	*/
+	void startAccepting();
 public:
 
 	/**
 	* @brief Public constructor of ServerManager
-	* 
+	* @throws boost::system::system_error if port is already occupied
 	* @param[in] playerCount amount of players that will be connected
-	* @param[in] ipAddress ipv4 address of the server
 	* @param[in] port server's port
 	*/
-	ServerManager(int playerCount, std::string ipAddress, int port) :
+	ServerManager(int playerCount, int port) :
 		playerCount(playerCount),
-		ipAddress(ipAddress),
-		port(port),
-		acceptor(io_context, tcp::endpoint(tcp::v4(), port)),
-		manager(nullptr) {}
+		acceptor(io_context, tcp::endpoint(tcp::v4(), port), false), // turning off reuse address to block port hijacking when hosting two games at the same time on the same port
+		manager(nullptr)
+	{}
 
 	/**
 	* @brief Method that starts accepting players to the server
 	* 
-	* @details After invoking it accepts players sockets and keeps doing it as long 
-	* as amount of players connected equals to playerCount variable
-	* 
+	* @details After invoking it accepts players, and it's blocked until there is enough players or stop() is called, after return the acceptor is closed
+	* @return true if there is correct number of players connected, false if stopped with stop() before there is enough players connected
 	*/
-	void acceptPlayers();
+	bool acceptPlayers();
 
 	/**
 	* @brief Method that sets everything up for game manager
 	* 
 	* @details It prepares every node for each player and adds every player to the TexasHoldemManager object
-	* after that is done, the game starts and game manager is controlling the flow of the game
+	* after that is done, the game starts and game manager is controlling the flow of the game, it doesn't return TODO fix so there is a return
+	* 
+	* @param startingChips amount of starting chips of every player
 	* 
 	*/
 	void startGame(int startingChips);
 
+	/**
+	* @brief Method that stops the connection context
+	* @details It is thread-safe, it stops acceptPlayers TODO and doesn't stop current game
+	*/
+	void stop();
 };

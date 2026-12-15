@@ -25,6 +25,9 @@ namespace GameEndStatusFormatter
 		case GameEndStatus::FAILED_TO_CONNECT:
 			toReturn = "FAILED TO CONNECT";
 			break;
+		case GameEndStatus::FAILED_TO_HOST:
+			toReturn = "FAILED TO HOST";
+			break;
 		}
 		return toReturn;
 	}
