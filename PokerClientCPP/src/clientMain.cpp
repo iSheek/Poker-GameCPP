@@ -134,6 +134,9 @@ int main()
 		case GameEndStatus::FAILED_TO_CONNECT:
 			std::cout << "FAILED TO CONNECT!\n";
 			break;
+		case GameEndStatus::FAILED_TO_HOST:
+			std::cout << "FAILED TO HOST!\n";
+			break;
 		}
 	}
 

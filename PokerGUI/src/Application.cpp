@@ -332,12 +332,15 @@ void Application::drawEndGameOptions(const ViewportLayout& layoutInfo)
     case GameEndStatus::CONNECTION_LOST:
         ImGui::TextUnformatted(EndGameOverlay::CONNECTION_LOST_TEXT);
         break;
+    case GameEndStatus::FAILED_TO_HOST:
+        ImGui::TextUnformatted(EndGameOverlay::FAILED_TO_HOST_TEXT);
+        break;
     case GameEndStatus::INTERRUPTED:
         assert(false);
         break;
     }
 
-    if (!lastGameSettings.isMultiplayer || gameEndStatus.value() == GameEndStatus::FAILED_TO_CONNECT)
+    if (!lastGameSettings.isMultiplayer || gameEndStatus.value() == GameEndStatus::FAILED_TO_CONNECT || gameEndStatus.value() == GameEndStatus::FAILED_TO_HOST)
     {
         if (ImGui::Button(lastGameSettings.isMultiplayer? EndGameOverlay::RETRY_BUTTON_TEXT : EndGameOverlay::RESTART_BUTTON_TEXT, buttonSize))
         {

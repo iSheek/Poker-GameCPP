@@ -5,35 +5,26 @@
 #include "ServerManager.h"
 #include "HumanPlayerLogic.h"
 #include "NetworkPlayerChannel.h"
+#include <boost/asio.hpp>
+#include <optional>
 
-void ServerManager::acceptPlayers()
+namespace
 {
-	std::cout << "Waiting for players...\n";
-
-	while (this->playerNodes.size() < this->playerCount)
+	/**
+	* @brief Helper function that reads PublicPlayerInfo from the socket
+	* @details The read operation is blocking, TODO async_read_until to prevent client from blocking if he doesn't send info
+	* @param socket socket from where data will be read
+	* @return data read from the socket, or nullopt if something goes wrong
+	*/
+	std::optional<PublicPlayerInfo> readInfoFromSocket(tcp::socket& socket)
 	{
-		std::shared_ptr<tcp::socket> pSocket =
-			std::make_shared<tcp::socket>(this->io_context);
-
 		boost::system::error_code error;
-
-		this->acceptor.accept(*pSocket, error);
-		if (error)
-		{
-			std::cout << "ERROR: " << error.message() << '\n';
-			continue;
-		}
-
-		PlayerNode playerNode;
-		playerNode.socket = pSocket;
-
-
 		boost::asio::streambuf receiveBuffer;
-		boost::asio::read_until(*pSocket, receiveBuffer, '\n', error);
+		boost::asio::read_until(socket, receiveBuffer, '\n', error);
 		if (error)
 		{
 			std::cout << "ERROR: " << error.message() << '\n';
-			continue;
+			return std::nullopt;
 		}
 
 		std::istream is(&receiveBuffer);
@@ -44,20 +35,57 @@ void ServerManager::acceptPlayers()
 			json jReceived = json::parse(message);
 
 			PublicPlayerInfo playerInfo = jReceived.get<PublicPlayerInfo>();
-			playerNode.playerInfo = playerInfo;
+			return playerInfo;
 		}
 		catch (const std::exception& e)
 		{
 			std::cout << "ERROR: " << e.what() << '\n';
-			continue;
+			return std::nullopt;
 		}
-		this->playerNodes.push_back(playerNode);
+	}
+
+}
+
+void ServerManager::startAccepting()
+{
+	std::shared_ptr<tcp::socket> pSocket{ std::make_shared<tcp::socket>(this->io_context) };
+	acceptor.async_accept(*pSocket, [this, pSocket](const boost::system::error_code& error) {
+		
+		if (error == boost::asio::error::operation_aborted)
+		{
+			return;
+		}
+		
+		std::optional<PublicPlayerInfo> playerInfo{ std::nullopt };
+		if (!error)
+		{
+			playerInfo = readInfoFromSocket(*pSocket);
+		}
+
+		if (playerInfo.has_value())
+		{
+			PlayerNode playerNode;
+			playerNode.socket = pSocket;
+			playerNode.playerInfo = playerInfo.value();
+			this->playerNodes.push_back(playerNode);
+		}
 
 		std::cout << "Waiting for players " << this->playerNodes.size()
 			<< "/" << playerCount << std::endl;
-	}
 
+		if (static_cast<int>(this->playerNodes.size()) < this->playerCount) startAccepting();
+	});
 
+	
+}
+
+bool ServerManager::acceptPlayers()
+{
+	std::cout << "Waiting for players...\n";
+	startAccepting();
+	io_context.run();
+	acceptor.close();
+	return static_cast<int>(this->playerNodes.size()) == this->playerCount;
 }
 
 void ServerManager::startGame(int startingChips)
@@ -79,4 +107,9 @@ void ServerManager::startGame(int startingChips)
 	{
 		this->manager.playRound();
 	}
+}
+
+void ServerManager::stop()
+{
+	io_context.stop();
 }

@@ -174,18 +174,38 @@ GameEndStatus GameApplication::startMultiplayer()
 
 	if (this->isHost)
 	{
-		pServerThread = std::make_unique<std::thread>([this]() 
+		try {
+			serverManager.emplace(playerCount, port);
+		}
+		catch (const std::exception &e)
+		{
+			std::cerr << e.what() << '\n';
+			return GameEndStatus::FAILED_TO_HOST;
+		}
+		
+		serverThread = std::jthread([this](std::stop_token serverStopToken) {
+			
+			try
 			{
-				try
+				if (!serverManager.has_value()) return;
+
+				std::stop_callback stopCallback{ serverStopToken, [this]() {
+					serverManager.value().stop();
+				} };
+
+				if (serverManager.value().acceptPlayers())
 				{
-					ServerManager server(this->playerCount, this->ipAddress, this->port);
-					server.acceptPlayers();
-					server.startGame(this->startingChips);
+					serverManager.value().startGame(startingChips);
 				}
-				catch (std::exception& e) {
-					std::cout << "ERROR: " << e.what() << "\n";
-				}
-			});
+			}
+			catch (const std::exception& e)
+			{
+				std::cerr << e.what() << '\n';
+			}
+			
+		});
+	
+	
 	}
 
 
@@ -198,21 +218,16 @@ GameEndStatus GameApplication::startMultiplayer()
 		} 
 	};
 	
-	// TODO change after changing host
-	std::this_thread::sleep_for(std::chrono::milliseconds(500)); // wait to let the server turn on
 
 	auto error{ networkManager.tryToConnectToServer(this->ipAddress, this->port, this->playerName) };
 	if (error)
 	{
 		std::cerr << error.message() << '\n';
-		// TODO FIX: host server thread stays joinable (crash when thread is destructed)
 		return GameEndStatus::FAILED_TO_CONNECT;
 	}
 
 	networkManager.runLoop();
 
-	// TODO FIX: fix during changing host
-	if(this->isHost) pServerThread->join();
 
 	if (stopToken.stop_requested())
 	{

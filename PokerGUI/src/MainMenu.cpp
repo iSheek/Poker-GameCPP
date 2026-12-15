@@ -98,12 +98,10 @@ MenuResult MainMenu::drawChooseMultiplayer()
 		currentTab = MenuTab::JOIN;
 	}
 	ImGui::SameLine();
-	ImGui::BeginDisabled();
 	if (ImGui::Button(Menu::HOST_BUTTON_TEXT, buttonSize))
 	{
 		currentTab = MenuTab::HOST;
 	}
-	ImGui::EndDisabled();
 
 	if (ImGui::Button(Menu::BACK_LABEL, buttonSize))
 	{

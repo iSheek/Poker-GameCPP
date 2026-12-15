@@ -9,10 +9,12 @@
 #include "IPlayerChannel.h"
 #include "GameSettings.h"
 #include "GameEndStatus.h"
+#include "ServerManager.h"
 #include <stop_token>
 #include <string>
 #include <memory>
 #include <thread>
+#include <optional>
 
 
 /**
@@ -26,7 +28,8 @@ class GameApplication
 private:
 	std::string playerName{};									///< The chosen nickname for the main player
 	std::shared_ptr<IPlayerChannel> pHandler{};					///< Pointer to the handler responsible for rendering output and capturing input
-	std::unique_ptr<std::thread> pServerThread{};				///< Pointer to the thread running the server (used if this application is hosting)
+	std::optional<ServerManager> serverManager{};				///< object that holds optional value representing a server manager
+	std::jthread serverThread{};								///< object representing a thread that runs the server (used if this application is hosting)
 	int startingChips{};										///< The initial amount of chips every player starts with
 	int playerCount{};											///< Total number of players (humans + bots) in the game
 	int port{};													///< Network port used for the multiplayer connection

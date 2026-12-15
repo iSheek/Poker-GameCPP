@@ -99,7 +99,7 @@ int main() {
 
     try
     {
-        ServerManager server(2, "127.0.0.1", 1234);
+        ServerManager server(2, 1234);
         server.acceptPlayers();
         server.startGame(1000);
     }
