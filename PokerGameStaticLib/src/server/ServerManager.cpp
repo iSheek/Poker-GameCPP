@@ -7,6 +7,7 @@
 #include "NetworkPlayerChannel.h"
 #include <boost/asio.hpp>
 #include <optional>
+#include <stdexcept>
 
 namespace
 {
@@ -48,7 +49,7 @@ namespace
 
 void ServerManager::startAccepting()
 {
-	std::shared_ptr<tcp::socket> pSocket{ std::make_shared<tcp::socket>(this->io_context) };
+	std::shared_ptr<tcp::socket> pSocket{ std::make_shared<tcp::socket>(this->ioContext) };
 	acceptor.async_accept(*pSocket, [this, pSocket](const boost::system::error_code& error) {
 		
 		if (error == boost::asio::error::operation_aborted)
@@ -83,17 +84,17 @@ bool ServerManager::acceptPlayers()
 {
 	std::cout << "Waiting for players...\n";
 	startAccepting();
-	io_context.run();
+	ioContext.run();
 	acceptor.close();
 	return static_cast<int>(this->playerNodes.size()) == this->playerCount;
 }
 
-void ServerManager::startGame(int startingChips)
+void ServerManager::startGame(int startingChips, std::stop_token stopToken)
 {
 
 	for (const auto& node : this->playerNodes)
 	{
-		auto pNetworkPlayerChannel = std::make_shared<NetworkPlayerChannel>(node.socket);
+		auto pNetworkPlayerChannel = std::make_shared<NetworkPlayerChannel>(node.socket, ioContext, stopToken);
 		auto pPlayer = std::make_shared<HumanPlayerLogic>(startingChips, pNetworkPlayerChannel);
 
 		pPlayer->setPlayerName(node.playerInfo.name);
@@ -103,13 +104,25 @@ void ServerManager::startGame(int startingChips)
 	}
 
 	manager.shufflePlayers();
-	while (true)
+	try {
+		while (!stopToken.stop_requested())
+		{
+			this->manager.playRound();
+		}
+	}
+	catch (const ServerStoppedException& sse)
 	{
-		this->manager.playRound();
+		std::cerr << sse.what() << '\n';
+		return;
+	}
+	catch (const std::exception& e)
+	{
+		std::cerr << e.what() << '\n';
+		return;
 	}
 }
 
 void ServerManager::stop()
 {
-	io_context.stop();
+	ioContext.stop();
 }

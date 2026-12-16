@@ -116,8 +116,9 @@ xcopy /E /I /Y "$(ProjectDir)data" "$(OutDir)data"</Command>
       <AdditionalIncludeDirectories>$(ProjectDir)third_party\;$(SolutionDir)PokerGameStaticLib\include\manager\;$(SolutionDir)PokerGameStaticLib\include\hand\;$(SolutionDir)PokerGameStaticLib\include\console\;$(SolutionDir)PokerGameStaticLib\include\player\;$(SolutionDir)PokerGameStaticLib\include\cards\;$(SolutionDir)PokerGameStaticLib\include\server\;$(SolutionDir)third_party\boost;$(SolutionDir)third_party\nlohmann_json\include\;$(SolutionDir)PokerGameStaticLib\include;$(ProjectDir)include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EntryPointSymbol>mainCRTStartup</EntryPointSymbol>
     </Link>
     <PostBuildEvent>
       <Command>xcopy /E /I /Y "$(ProjectDir)res" "$(OutDir)res"
@@ -154,8 +155,9 @@ xcopy /E /I /Y "$(ProjectDir)data" "$(OutDir)data"</Command>
       <AdditionalIncludeDirectories>$(ProjectDir)third_party\;$(SolutionDir)PokerGameStaticLib\include\manager\;$(SolutionDir)PokerGameStaticLib\include\hand\;$(SolutionDir)PokerGameStaticLib\include\console\;$(SolutionDir)PokerGameStaticLib\include\player\;$(SolutionDir)PokerGameStaticLib\include\cards\;$(SolutionDir)PokerGameStaticLib\include\server\;$(SolutionDir)third_party\boost;$(SolutionDir)third_party\nlohmann_json\include\;$(SolutionDir)PokerGameStaticLib\include;$(ProjectDir)include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EntryPointSymbol>mainCRTStartup</EntryPointSymbol>
     </Link>
     <PostBuildEvent>
       <Command>xcopy /E /I /Y "$(ProjectDir)res" "$(OutDir)res"

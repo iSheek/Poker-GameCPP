@@ -101,7 +101,7 @@ int main() {
     {
         ServerManager server(2, 1234);
         server.acceptPlayers();
-        server.startGame(1000);
+        server.startGame(1000, {});
     }
     catch (std::exception& e) {
         std::cout << "ERROR: " << e.what() << "\n";

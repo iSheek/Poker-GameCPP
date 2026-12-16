@@ -11,13 +11,19 @@
 #include <nlohmann/json.hpp>
 #include <iostream>
 #include <string>
+#include <chrono>
 
 
 PlayerAction NetworkPlayerChannel::requestAction(const TableState& tableState, const PlayerState& playerState)
 {
 
-    nlohmann::json jSend;
 
+    if (isConnectionLost)
+    {
+        return PlayerAction{.actionType = ActionType::FOLD};
+    }
+
+    nlohmann::json jSend;
     jSend["method"] = NetworkCommand::REQUEST_ACTION;
     jSend["data"]["tableState"] = tableState;
     jSend["data"]["playerState"] = playerState;
@@ -29,16 +35,35 @@ PlayerAction NetworkPlayerChannel::requestAction(const TableState& tableState, c
     if (error)
     {
         std::cout << "ERROR: " << error.message() << "\n";
-        return PlayerAction();
+        isConnectionLost = true;
+        return PlayerAction{ .actionType = ActionType::FOLD };
     }
 
     boost::asio::streambuf receiveBuffer;
-    boost::asio::read_until(*this->pSocket, receiveBuffer, '\n', error);
+    bool isReadReady{ false };
+
+    boost::asio::async_read_until(*this->pSocket, receiveBuffer, '\n', [&isReadReady, &error](const boost::system::error_code& lambdaError, std::size_t) {
+        error = lambdaError;
+        isReadReady = true;
+        });
+
+    ioContextRef.restart();
+
+    // during exception read is unfinished and lambda have reference to local variables, but it is safe because context won't run again
+    while (!isReadReady)
+    {
+        ioContextRef.run_for(std::chrono::milliseconds(100));
+        if (stopToken.stop_requested())
+        {
+            throw ServerStoppedException{ "SERVER STOPPED" };
+        }
+    }
 
     if (error)
     {
         std::cout << "ERROR: " << error.message() << "\n";
-        return PlayerAction();
+        isConnectionLost = true;
+        return PlayerAction{ .actionType = ActionType::FOLD };
     }
 
     std::istream is(&receiveBuffer);
@@ -55,7 +80,7 @@ PlayerAction NetworkPlayerChannel::requestAction(const TableState& tableState, c
     catch (const std::exception& e)
     {
         std::cout << "ERROR: " << e.what() << "\n";
-        return PlayerAction();
+        return PlayerAction{ .actionType = ActionType::FOLD };
     }
 
 
@@ -71,9 +96,14 @@ using nlohmann::json;
 
 void NetworkPlayerChannel::sendStringToSocket(std::string_view serializedData)
 {
+    if (isConnectionLost) return;
     boost::system::error_code error;
     boost::asio::write(*pSocket, boost::asio::buffer(serializedData), error);
-    if (error) std::cout << "ERROR: " << error.message() << "\n";
+    if (error)
+    {
+        isConnectionLost = true;
+        std::cout << "ERROR: " << error.message() << "\n";
+    }
 }
 
 void NetworkPlayerChannel::onCommunityCardDealt(const Card& card)

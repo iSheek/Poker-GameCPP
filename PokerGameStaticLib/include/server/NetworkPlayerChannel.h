@@ -13,6 +13,8 @@
 #include "Cards.h"
 #include <boost/asio.hpp>
 #include <memory>
+#include <stop_token>
+#include <stdexcept>
 
  /**
   * @brief Class handling input and output from and to server
@@ -23,6 +25,9 @@ class NetworkPlayerChannel : public IPlayerChannel
 {
 private:
 	std::shared_ptr<boost::asio::ip::tcp::socket> pSocket{};	///< tcp socket from Boost.Asio
+	boost::asio::io_context& ioContextRef;						///< reference to existing io_context
+	std::stop_token stopToken{};								///< stop_token used for server's thread
+	bool isConnectionLost{ false };								///< flag that indicates whether connection is lost
 
 	/**
 	* @brief Private method that sends data to player
@@ -35,13 +40,16 @@ public:
 
 	/**
 	* @brief Constructor for NetworkPlayerChannel
-	* @param[in] pSocket shared_ptr to tcp socket
+	* @param pSocket shared_ptr to tcp socket
+	* @param ioContext existing ioContext of the connection, this context has to live longer than the channel
+	* @param stopToken token for the server's thread
 	*/
-	NetworkPlayerChannel(std::shared_ptr<boost::asio::ip::tcp::socket> pSocket) : pSocket(pSocket) {}
+	NetworkPlayerChannel(std::shared_ptr<boost::asio::ip::tcp::socket> pSocket, boost::asio::io_context& ioContext, std::stop_token stopToken) : 
+		pSocket(pSocket), ioContextRef(ioContext), stopToken(stopToken) {}
 
 	/**
 	 * @copydoc IInputHandler::requestAction(const TableState& tableState, const PlayerState& playerState)
-	 *
+	 * @throws ServerStoppedException when server is stopped
 	 */
 	PlayerAction requestAction(const TableState& tableState, const PlayerState& playerState) override;
 
@@ -76,4 +84,14 @@ public:
 	 *
 	 */
 	void renderTable(const TableState& tableState, const std::vector<PublicPlayerInfo>& publicPlayersInfo) override;
+};
+
+/**
+* @brief Custom exception class, that means that the server is stopped during waiting for action
+* @details It's thrown when there is a request to stop and it should be catched by ServerManager::startGame
+*/
+class ServerStoppedException : public std::runtime_error
+{
+public:
+	ServerStoppedException(const char* const message) : runtime_error(message) {}
 };
