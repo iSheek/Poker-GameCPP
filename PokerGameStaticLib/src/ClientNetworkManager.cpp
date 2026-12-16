@@ -12,6 +12,7 @@
 #include "PlayerState.h"
 #include "TableState.h"
 #include "PublicPlayerInfo.h"
+#include "GameEndStatus.h"
 #include "ShowdownResult.h"
 #include <boost/asio.hpp>
 #include <iostream>
@@ -54,6 +55,9 @@ void ClientNetworkManager::startRead()
 				case NetworkCommand::ON_SHOWDOWN:
 					handleOnShowdown(jReceived);
 					break;
+				case NetworkCommand::GAME_ENDED:
+					handleOnGameEnd(jReceived);
+					break;
 				case NetworkCommand::UNKNOWN:
 				default:
 					break;
@@ -63,7 +67,10 @@ void ClientNetworkManager::startRead()
 			{
 				std::cout << "ERROR: " << e.what() << "\n";
 			}
-			startRead();
+			if (!gameEndStatus.has_value())
+			{
+				startRead();
+			}
 		});
 }
 
@@ -140,6 +147,27 @@ void ClientNetworkManager::handleOnShowdown(const nlohmann::json& jReceived)
 		ShowdownResult showdownResult = jReceived["data"]["showdownResult"].get<ShowdownResult>();
 
 		this->pPlayerChannel->onShowdown(showdownResult);
+	}
+	catch (const std::exception& e)
+	{
+		std::cout << "ERROR: " << e.what() << "\n";
+	}
+}
+
+void ClientNetworkManager::handleOnGameEnd(const nlohmann::json& jReceived)
+{
+	try
+	{
+		bool didWin = jReceived["data"]["didWin"].get<bool>();
+
+		if (didWin)
+		{
+			gameEndStatus.emplace(GameEndStatus::WIN);
+		}
+		else
+		{
+			gameEndStatus.emplace(GameEndStatus::LOSE);
+		}
 	}
 	catch (const std::exception& e)
 	{
