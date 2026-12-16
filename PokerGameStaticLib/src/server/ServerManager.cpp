@@ -80,6 +80,25 @@ void ServerManager::startAccepting()
 	
 }
 
+void ServerManager::handleEliminatedPlayers()
+{
+	for (auto& session : playersInSession )
+	{
+		if (session.hasEndedTheGame) continue;
+
+		if(session.pNetworkChannel->getIsConnectionLost())
+		{
+			bool isPlayerRemoved{ manager.removePlayer(session.pHumanPlayer) };
+			if (isPlayerRemoved) std::cerr << "PLAYER " << session.pHumanPlayer->getPlayerName() << " REMOVED!" << '\n';
+			session.hasEndedTheGame = true;
+		}
+		else if (session.pHumanPlayer->getChips() == 0)
+		{
+			session.hasEndedTheGame = true;
+		}
+	}
+}
+
 bool ServerManager::acceptPlayers()
 {
 	std::cout << "Waiting for players...\n";
@@ -101,13 +120,23 @@ void ServerManager::startGame(int startingChips, std::stop_token stopToken)
 
 		this->manager.addPlayer(pPlayer);
 		this->manager.addOutputHandler(pNetworkPlayerChannel);
+
+		PlayerSession playerSession
+		{
+			.pHumanPlayer = pPlayer,
+			.pNetworkChannel = pNetworkPlayerChannel
+		};
+		playersInSession.push_back(playerSession);
 	}
+
+	playerNodes.clear();
 
 	manager.shufflePlayers();
 	try {
-		while (!stopToken.stop_requested())
+		while (!stopToken.stop_requested() && manager.getCurrentPlayerCount() > 1)
 		{
 			this->manager.playRound();
+			handleEliminatedPlayers();
 		}
 	}
 	catch (const ServerStoppedException& sse)

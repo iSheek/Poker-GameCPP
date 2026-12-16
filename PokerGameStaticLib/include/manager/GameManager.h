@@ -10,6 +10,7 @@
 #include "IOutputHandler.h"
 #include "TableState.h"
 #include <algorithm>
+#include <cassert>
 #include <memory>
 #include <vector>
 #include <random>
@@ -95,5 +96,30 @@ public:
 		mt.seed(rd());
 
 		std::shuffle(pPlayers.begin(), pPlayers.end(), mt);
+	}
+
+	/**
+	* @brief Method that removes player 
+	* @details This method should be called only between hands (between calls to playRound), if called before it will destroy other structures and queue and will crash the program
+	* @param pPlayerToRemove shared_ptr to PlayerLogicParent that will be removed
+	* @return true if player is removed, false if pointer is nullptr or if player wasn't removed
+	*/
+	bool removePlayer(const std::shared_ptr<PlayerLogicParent>& pPlayerToRemove)
+	{
+		assert(pPlayerToRemove != nullptr);
+		if (pPlayerToRemove == nullptr)
+		{
+			return false;
+		}
+
+		auto it{ std::find(pPlayers.begin(), pPlayers.end(), pPlayerToRemove) };
+
+		if (it != pPlayers.end())
+		{
+			pPlayers.erase(it);
+			return true;
+		}
+		return false;
+
 	}
 };
