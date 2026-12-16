@@ -54,7 +54,7 @@ private:
 	void startAccepting();
 
 	/**
-	* @brief Helper method that removes disconnected players TODO and gives players who lost information that they lost
+	* @brief Helper method that removes disconnected players and gives players who lost information that they lost
 	* @details It should be called after every playRound() call
 	*/
 	void handleEliminatedPlayers();

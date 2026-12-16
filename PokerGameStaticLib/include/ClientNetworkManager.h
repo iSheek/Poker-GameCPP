@@ -10,6 +10,7 @@
 #include "IOutputHandler.h"
 #include "IPlayerChannel.h"
 #include "NetworkCommands.h"
+#include "GameEndStatus.h"
 #include "HandScore.h"
 #include "PlayerAction.h"
 #include "PlayerState.h"
@@ -21,6 +22,7 @@
 #include <string>
 #include <string_view>
 #include <vector>
+#include <optional>
 
 //TODO : IMPLEMENT BETTER EXCEPTION HANDLING
 
@@ -40,6 +42,8 @@ private:
 	std::shared_ptr<IPlayerChannel> pPlayerChannel{};	///< pointer to the handler responsible for inputting and outputting
 
 	boost::asio::streambuf receiveBuffer{};				///< buffer responsible for receiving data from the server
+
+	std::optional<GameEndStatus> gameEndStatus{};		///< object containing the result of the game
 
 	/**
 	* @brief Helper method that starts reading from the socket asynchronously
@@ -109,6 +113,13 @@ public:
 	void handleOnShowdown(const nlohmann::json& jReceived);
 
 	/**
+	* @brief Handles the information of the game's ending
+	* @details After this information client stops reading and the value is received from the getter
+	* @param jReceived the JSON object containing "didWin" bool
+	*/
+	void handleOnGameEnd(const nlohmann::json& jReceived);
+
+	/**
 	 * @brief The main network listening loop for the client.
 	 *
 	 * @details assigns first read and starts event loop, returns if disconnected or stop()
@@ -129,5 +140,14 @@ public:
 	 * @return boost::system::error_code with error code if something goes wrong, or without any if everything went good
 	 */
 	boost::system::error_code tryToConnectToServer(std::string_view ipAddress, int port, std::string_view nickname);
+
+	/**
+	* @brief Getter of the gameEndStatus
+	* @return Optional of the GameEndStatus
+	*/
+	std::optional<GameEndStatus> getGameEndStatus() const
+	{
+		return gameEndStatus;
+	}
 
 };

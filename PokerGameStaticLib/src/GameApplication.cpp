@@ -233,6 +233,9 @@ GameEndStatus GameApplication::startMultiplayer()
 	{
 		return GameEndStatus::INTERRUPTED;
 	}
-	// TODO CHANGE TO REAL WIN/LOSE
+	if (networkManager.getGameEndStatus().has_value())
+	{
+		return networkManager.getGameEndStatus().value();
+	}
 	return GameEndStatus::CONNECTION_LOST;
 }

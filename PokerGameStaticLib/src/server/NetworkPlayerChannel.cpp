@@ -16,8 +16,6 @@
 
 PlayerAction NetworkPlayerChannel::requestAction(const TableState& tableState, const PlayerState& playerState)
 {
-
-
     if (isConnectionLost)
     {
         return PlayerAction{.actionType = ActionType::FOLD};
@@ -147,6 +145,18 @@ void NetworkPlayerChannel::renderTable(const TableState& tableState, const std::
     jSend["method"] = NetworkCommand::RENDER_TABLE;
     jSend["data"]["tableState"] = tableState;
     jSend["data"]["publicPlayersInfo"] = publicPlayersInfo;
+
+    std::string serializedData = jSend.dump() + "\n";
+    sendStringToSocket(serializedData);
+}
+
+void NetworkPlayerChannel::sendGameEnded(bool didWin)
+{
+    if (isConnectionLost) return;
+
+    json jSend{};
+    jSend["method"] = NetworkCommand::GAME_ENDED;
+    jSend["data"]["didWin"] = didWin;
 
     std::string serializedData = jSend.dump() + "\n";
     sendStringToSocket(serializedData);

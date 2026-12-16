@@ -92,6 +92,12 @@ public:
 	{
 		return isConnectionLost;
 	}
+
+	/**
+	* @brief Method that sends info to the player that the game ended
+	* @param didWin true if player has won
+	*/
+	void sendGameEnded(bool didWin);
 };
 
 /**

@@ -16,7 +16,8 @@ enum class NetworkCommand
 	REQUEST_ACTION,
 	ON_PLAYER_ACTION,
 	ON_COMMUNITY_CARD_DEALT,
-	ON_SHOWDOWN
+	ON_SHOWDOWN,
+	GAME_ENDED
 };
 
 
@@ -26,5 +27,6 @@ NLOHMANN_JSON_SERIALIZE_ENUM(NetworkCommand, {
 	{NetworkCommand::REQUEST_ACTION, "requestAction"},
 	{NetworkCommand::ON_PLAYER_ACTION, "onPlayerAction"},
 	{NetworkCommand::ON_COMMUNITY_CARD_DEALT, "onCommunityCardDealt"},
-	{NetworkCommand::ON_SHOWDOWN, "onShowdown"}
+	{NetworkCommand::ON_SHOWDOWN, "onShowdown"},
+	{NetworkCommand::GAME_ENDED, "gameEnded"}
 	})
