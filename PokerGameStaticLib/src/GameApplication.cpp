@@ -195,7 +195,7 @@ GameEndStatus GameApplication::startMultiplayer()
 
 				if (serverManager.value().acceptPlayers())
 				{
-					serverManager.value().startGame(startingChips);
+					serverManager.value().startGame(startingChips, serverStopToken);
 				}
 			}
 			catch (const std::exception& e)
