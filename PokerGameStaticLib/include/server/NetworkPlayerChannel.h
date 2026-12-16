@@ -60,7 +60,6 @@ public:
 	void onPlayersCardDealt(const Card& card) override;
 
 
-
 	/**
 	 * @copydoc IOutputHandler::onCommunityCardDealt(const Card& card)
 	 *
@@ -84,6 +83,15 @@ public:
 	 *
 	 */
 	void renderTable(const TableState& tableState, const std::vector<PublicPlayerInfo>& publicPlayersInfo) override;
+
+	/**
+	* @brief Getter of the isConnectionLost flag
+	* @return true if connection is lost
+	*/
+	bool getIsConnectionLost() const
+	{
+		return isConnectionLost;
+	}
 };
 
 /**

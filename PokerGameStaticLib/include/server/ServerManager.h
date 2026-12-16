@@ -8,6 +8,7 @@
 #include "PlayerNode.h"
 #include "TexasHoldemManager.h"
 #include "NetworkPlayerChannel.h"
+#include "HumanPlayerLogic.h"
 #include <boost/asio.hpp>
 #include <nlohmann/json.hpp>
 #include <iostream>
@@ -27,16 +28,36 @@ using json = nlohmann::json;
 class ServerManager
 {
 private:
-	std::vector<PlayerNode> playerNodes{};		///< vector containing socket and info from every player
-	int playerCount{};							///< number of players
-	boost::asio::io_context ioContext;			///< context from Boost.Asio that allows for I/O operations
-	boost::asio::ip::tcp::acceptor acceptor;	///< acceptor for TCP connection
-	TexasHoldemManager manager;					///< manager of the game 
+	/**
+	* @brief Helper struct used for containing info of every player, used during the game
+	*/
+	struct PlayerSession
+	{
+		std::shared_ptr<HumanPlayerLogic> pHumanPlayer;				///< pointer to created humanplayerlogic when starting the game
+		std::shared_ptr<NetworkPlayerChannel> pNetworkChannel;		///< pointer to created channel when starting the game
+		bool hasEndedTheGame{ false };								///< flag that tells whether player is out of the game and received "you lost" or was removed after disconnecting
+	};
+
+	int playerCount{};									///< number of players
+	boost::asio::io_context ioContext;					///< context from Boost.Asio that allows for I/O operations
+	boost::asio::ip::tcp::acceptor acceptor;			///< acceptor for TCP connection
+	
+	// vectors has to be under ioContext because sockets has to be destroyed before the context
+	
+	std::vector<PlayerSession> playersInSession{};		///< vector containing every player and their channel
+	std::vector<PlayerNode> playerNodes{};				///< vector containing socket and info from every player, used during accepting players and starting the game
+	TexasHoldemManager manager;							///< manager of the game 
 
 	/**
 	* @brief Helper method that starts accepting connections asynchronously, chains another accept until there is enough players or until operation is aborted
 	*/
 	void startAccepting();
+
+	/**
+	* @brief Helper method that removes disconnected players TODO and gives players who lost information that they lost
+	* @details It should be called after every playRound() call
+	*/
+	void handleEliminatedPlayers();
 public:
 
 	/**
