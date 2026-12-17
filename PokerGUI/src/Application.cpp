@@ -335,6 +335,12 @@ void Application::drawEndGameOptions(const ViewportLayout& layoutInfo)
     case GameEndStatus::FAILED_TO_HOST:
         ImGui::TextUnformatted(EndGameOverlay::FAILED_TO_HOST_TEXT);
         break;
+    case GameEndStatus::NICKNAME_TAKEN:
+        ImGui::TextUnformatted(EndGameOverlay::NICKNAME_TAKEN_TEXT);
+        break;
+    case GameEndStatus::INVALID_NICKNAME:
+        ImGui::TextUnformatted(EndGameOverlay::INVALID_NICKNAME_TEXT);
+        break;
     case GameEndStatus::INTERRUPTED:
         assert(false);
         break;

@@ -219,12 +219,23 @@ GameEndStatus GameApplication::startMultiplayer()
 	};
 	
 
-	auto error{ networkManager.tryToConnectToServer(this->ipAddress, this->port, this->playerName) };
-	if (error)
+	auto connectionResult{ networkManager.tryToConnectToServer(this->ipAddress, this->port, this->playerName) };
+
+	switch (connectionResult)
 	{
-		std::cerr << error.message() << '\n';
+	case ConnectionResult::SUCCESS:
+		break;
+	case ConnectionResult::COULD_NOT_CONNECT:
 		return GameEndStatus::FAILED_TO_CONNECT;
+		break;
+	case ConnectionResult::INVALID_NICKNAME:
+		return GameEndStatus::INVALID_NICKNAME;
+		break;
+	case ConnectionResult::NICKNAME_TAKEN:
+		return GameEndStatus::NICKNAME_TAKEN;
+		break;
 	}
+
 
 	networkManager.runLoop();
 

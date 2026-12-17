@@ -28,6 +28,12 @@ namespace GameEndStatusFormatter
 		case GameEndStatus::FAILED_TO_HOST:
 			toReturn = "FAILED TO HOST";
 			break;
+		case GameEndStatus::NICKNAME_TAKEN:
+			toReturn = "NICKNAME IS ALREADY TAKEN";
+			break;
+		case GameEndStatus::INVALID_NICKNAME:
+			toReturn = "INVALID NICKNAME";
+			break;
 		}
 		return toReturn;
 	}

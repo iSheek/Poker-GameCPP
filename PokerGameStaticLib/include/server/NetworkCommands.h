@@ -17,9 +17,10 @@ enum class NetworkCommand
 	ON_PLAYER_ACTION,
 	ON_COMMUNITY_CARD_DEALT,
 	ON_SHOWDOWN,
-	GAME_ENDED
+	GAME_ENDED,
+	CONNECTION_DECLINE,
+	CONNECTION_SUCCESS
 };
-
 
 NLOHMANN_JSON_SERIALIZE_ENUM(NetworkCommand, {
 	{NetworkCommand::UNKNOWN, "unknown"},
@@ -28,5 +29,22 @@ NLOHMANN_JSON_SERIALIZE_ENUM(NetworkCommand, {
 	{NetworkCommand::ON_PLAYER_ACTION, "onPlayerAction"},
 	{NetworkCommand::ON_COMMUNITY_CARD_DEALT, "onCommunityCardDealt"},
 	{NetworkCommand::ON_SHOWDOWN, "onShowdown"},
-	{NetworkCommand::GAME_ENDED, "gameEnded"}
+	{NetworkCommand::GAME_ENDED, "gameEnded"},
+	{NetworkCommand::CONNECTION_DECLINE, "connectionDecline"},
+	{NetworkCommand::CONNECTION_SUCCESS, "connectionSuccess"}
+	})
+
+
+
+enum class DeclineReason
+{
+	UNKNOWN,
+	INVALID_NICKNAME,
+	EXISTING_NICKNAME
+};
+
+NLOHMANN_JSON_SERIALIZE_ENUM(DeclineReason, {
+	{DeclineReason::UNKNOWN, "unknown"},
+	{DeclineReason::INVALID_NICKNAME, "invalidNickname"},
+	{DeclineReason::EXISTING_NICKNAME, "existingNickname"}
 	})
