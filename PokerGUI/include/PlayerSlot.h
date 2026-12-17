@@ -10,10 +10,12 @@
 #include "CardObject.h"
 #include "Texture.h"
 #include "PublicPlayerInfo.h"
+#include "PlayerAction.h"
 
 #include <glm/glm.hpp>
 #include <string>
 #include <array>
+#include <optional>
 
 /**
 * @brief Class representing a slot for the player
@@ -30,6 +32,7 @@ private:
 	bool isOutOfGame{};							///< flag if player is not playing (e.g he lost all chips)
 	bool hasFolded{};							///< flag if player has folded
 	bool hasCards{};							///< flag if player has his cards
+	std::optional<PlayerAction> lastAction{};	///< object containing last action or empty if there were no action in current round yet
 
 public:
 	/**
@@ -139,5 +142,49 @@ public:
 	bool getHasFolded() const
 	{
 		return hasFolded;
+	}
+
+	/**
+	* @brief Getter of the current player's bet
+	* @return current amount of bet
+	*/
+	int getCurrentBet() const
+	{
+		return playerBetStack.getAmount();
+	}
+
+	/**
+	* @brief Setter of the optional for the last action
+	* @param action PlayerAction that will be put inside the object
+	*/
+	void setLastAction(const PlayerAction& action)
+	{
+		lastAction.emplace(action);
+	}
+
+	/**
+	* @brief Method that clears object holding last action
+	*/
+	void clearLastAction()
+	{
+		lastAction.reset();
+	}
+
+	/**
+	* @brief Getter of the last player's action
+	* @return optional PlayerAction object containing last action (or empty if there were no action in this round)
+	*/
+	std::optional<PlayerAction> getLastAction() const
+	{
+		return lastAction;
+	}
+
+	/**
+	* @brief Getter of the label anchor
+	* @return vec2 in virtual dimension of anchor for the label of the action
+	*/
+	glm::vec2 getLabelAnchor() const
+	{
+		return GUIConstants::TableSlot::getCardsPlacementCenter(baseTablePosition);
 	}
 };

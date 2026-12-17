@@ -7,6 +7,8 @@
 #include "ChipStack.h"
 #include "Framebuffer.h"
 #include "ShowdownResult.h"
+#include "PlayerAction.h"
+#include "ActionFormatter.h"
 
 #include "GUIConstants.h"
 #include <imgui.h>
@@ -78,6 +80,65 @@ namespace {
 
 		ImGui::GetBackgroundDrawList()->AddText(font, fontSize, imGuiPos, textColor, text.c_str());
 	}
+
+	/**
+	* @brief Helper function that draws text with the background
+	* @param layout viewport layout for computing for the window's dimensions
+	* @param font pointer at the imgui's font
+	* @param fontSize size of the font
+	* @param textAnchor location of the text anchor
+	* @param textColor color of the text
+	* @param texts array containing up to 2 texts to be drawn
+	* @param backgroundColor color of the background
+	* @param minimalBackgroundSize minimal desired size of the background
+	*/
+	void drawLabelWithBackground(const ViewportLayout& layout, ImFont* font, float fontSize, glm::vec2 textAnchor, ImU32 textColor, 
+		const std::array<std::string, 2>& texts, ImU32 backgroundColor, glm::vec2 minimalBackgroundSize)
+	{
+		bool hasTwoLines{ !texts[1].empty() };
+		
+		ImVec2 firstTextSize{ font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, texts[0].c_str()) };
+		
+		ImVec2 wholeTextSize{ firstTextSize };
+
+		if (hasTwoLines)
+		{
+			ImVec2 secondTextSize{ font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, texts[1].c_str()) };
+
+			wholeTextSize = {std::max(firstTextSize.x, secondTextSize.x), 
+				firstTextSize.y + secondTextSize.y + (TableSlot::LABEL_TEXT_MARGIN * layout.scale) };
+
+		}
+
+		wholeTextSize = {wholeTextSize.x + (2*TableSlot::LABEL_TEXT_EDGE_MARGIN * layout.scale), 
+			wholeTextSize.y + (2*TableSlot::LABEL_TEXT_EDGE_MARGIN * layout.scale) };
+
+		glm::vec2 realPixelSize { minimalBackgroundSize.x * layout.scale, minimalBackgroundSize.y * layout.scale };
+
+		ImVec2 backgroundSize{ std::max(wholeTextSize.x, realPixelSize.x), std::max(wholeTextSize.y, realPixelSize.y)};
+
+		auto rectangleCenter{ layout.getImGuiPosition(textAnchor) };
+		
+		ImVec2 halfBackgroundSize{ backgroundSize.x / 2, backgroundSize.y / 2 };
+		ImVec2 leftUpperCorner{rectangleCenter.x - halfBackgroundSize.x, rectangleCenter.y - halfBackgroundSize.y };
+		ImVec2 rightDownCorner{ rectangleCenter.x + halfBackgroundSize.x,  rectangleCenter.y + halfBackgroundSize.y };
+
+		ImGui::GetBackgroundDrawList()->AddRectFilled(leftUpperCorner, rightDownCorner, backgroundColor);
+		
+		if (!hasTwoLines)
+		{
+			drawTextAtAnchor(layout, font, fontSize, textAnchor, textColor, texts[0]);
+		}
+		else
+		{
+			auto anchorHeightDistance{ ((fontSize / layout.scale) + TableSlot::LABEL_TEXT_MARGIN ) / 2 };
+			glm::vec2 firstTextAnchor{ textAnchor.x, textAnchor.y + anchorHeightDistance };
+			glm::vec2 secondTextAnchor{ textAnchor.x, textAnchor.y - anchorHeightDistance };
+
+			drawTextAtAnchor(layout, font, fontSize, firstTextAnchor, textColor, texts[0]);
+			drawTextAtAnchor(layout, font, fontSize, secondTextAnchor, textColor, texts[1]);
+		}
+	}
 }
 
 TableView::TableView(const std::vector<PublicPlayerInfo>& playerInfos, const std::string& ourNick, const Texture& chipTexture, const Texture& cardTexture, const Texture& cardFrameTexture) :
@@ -102,8 +163,9 @@ void TableView::update(const TableState& tableState, const std::vector<PublicPla
 	int betSum{ 0 };
 	for (const auto& playerInfo : playerInfos)
 	{
-		playerSlots[nickSlotMap.at(playerInfo.name)].updateSlot(playerInfo);
-		updatedSlots[nickSlotMap[playerInfo.name]] = true;
+		auto index{ nickSlotMap.at(playerInfo.name) };
+		playerSlots[index].updateSlot(playerInfo);
+		updatedSlots[index] = true;
 		betSum += playerInfo.currentBet;
 	}
 
@@ -126,7 +188,15 @@ void TableView::update(const TableState& tableState, const std::vector<PublicPla
 
 	potChipStack.setAmount(static_cast<int>(tableState.currentPot - betSum));
 
-	visibleCommunityCards = static_cast<int>(tableState.communityCards.size());
+	int currentVisibleCards{ static_cast<int>(tableState.communityCards.size()) };
+	if (currentVisibleCards != visibleCommunityCards)
+	{
+		for (auto& playerSlot : playerSlots )
+		{
+			playerSlot.clearLastAction();
+		}
+	}
+	visibleCommunityCards = currentVisibleCards;
 	assert(visibleCommunityCards <= Table::COMMUNITY_CARDS_COUNT);
 
 	for (size_t i{ 0 }; i < tableState.communityCards.size(); ++i)
@@ -168,8 +238,6 @@ void TableView::drawText(const ViewportLayout& layout) const
 
 	for (const auto& playerSlot : playerSlots)
 	{
-		
-		
 		std::string firstLineString{ playerSlot.getNickname() };
 		std::string secondLineString{ std::to_string(playerSlot.getChipsAmount()) };
 		ImU32 textColor{};
@@ -193,13 +261,46 @@ void TableView::drawText(const ViewportLayout& layout) const
 
 		drawTextAtAnchor(layout, font, fontSize, firstLineAnchor, textColor, firstLineString, TextAlignment::MIDDLE);
 		drawTextAtAnchor(layout, font, fontSize, secondLineAnchor, textColor, secondLineString, TextAlignment::MIDDLE);
-	
+
+		if (!playerSlot.getIsOutOfGame() && playerSlot.getNickname() != ourNickname)
+		{
+			std::array<std::string, 2> actionInfos{};
+			if (playerSlot.getHasFolded())
+			{
+				actionInfos[0] = ActionFormatter::getStringFromAction(ActionType::FOLD);
+			}
+			else if (auto playerAction = playerSlot.getLastAction())
+			{
+				actionInfos[0] = ActionFormatter::getStringFromAction(playerAction.value().actionType);
+				if (playerAction.value().actionType == ActionType::RAISE) actionInfos[1] = std::to_string(playerAction.value().amount);
+			}
+
+			if (!actionInfos[0].empty())
+			{
+				drawLabelWithBackground(layout, font, TableSlot::LABEL_TEXT_SIZE * layout.scale, playerSlot.getLabelAnchor(),
+					TableSlot::LABEL_TEXT_COLOR, actionInfos, TableSlot::LABEL_BACKGROUND_COLOR, TableSlot::MINIMAL_LABEL_BACKGROUND_SIZE);
+			}
+		}
 	}
 
 	if (potChipStack.getAmount() > 0)
 	{
 		drawTextAtAnchor(layout, font, fontSize, TableSlot::POT_TEXT_ANCHOR, TableSlot::TEXT_COLOR::IN_GAME_COLOR, std::to_string(potChipStack.getAmount()), TextAlignment::LEFT);
 	}
+}
+
+void TableView::setPlayerLastAction(const std::string& playerNick, const PlayerAction& playerAction)
+{
+	if (playerNick == ourNickname) return;
+
+	auto it{ nickSlotMap.find(playerNick)};
+
+	if (it == nickSlotMap.end())
+	{
+		assert(false);
+		return;
+	}
+	playerSlots[it->second].setLastAction(playerAction);
 }
 
 void TableView::setupPlayerSlots(const std::vector<PublicPlayerInfo>& playerInfos, const Texture& chipTexture, const Texture& cardTexture, const Texture& cardFrameTexture)

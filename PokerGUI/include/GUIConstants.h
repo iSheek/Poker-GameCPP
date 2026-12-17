@@ -311,6 +311,24 @@ namespace GUIConstants
 			return centerOfSlot;
 		}
 
+		// uses getCardCenter() to get midpoint of both cards location at the slot
+		inline constexpr glm::vec2 getCardsPlacementCenter(glm::vec2 centerOfSlot)
+		{
+			glm::vec2 firstCardCenter{ getCardCenter(centerOfSlot, 1) };
+			glm::vec2 secondCardCenter{ getCardCenter(centerOfSlot,2) };
+			return { (firstCardCenter.x + secondCardCenter.x) / 2 , (firstCardCenter.y + secondCardCenter.y) / 2 };
+		}
+
+		inline constexpr int LABEL_TEXT_MARGIN{ 2 };
+		inline constexpr int LABEL_TEXT_EDGE_MARGIN{ 2 };
+
+		inline constexpr int LABEL_TEXT_SIZE{ 14 };
+		inline constexpr ImU32 LABEL_TEXT_COLOR{ IM_COL32(255,255,255,235) };
+		inline constexpr ImU32 LABEL_BACKGROUND_COLOR{ IM_COL32(0,0,0,150) };
+
+		inline constexpr glm::vec2 MINIMAL_LABEL_BACKGROUND_SIZE{static_cast<float>(TableSlot::WIDTH - (2*TableSlot::MARGIN)), 
+			static_cast<float>((LABEL_TEXT_SIZE*2) + LABEL_TEXT_MARGIN + (2*LABEL_TEXT_EDGE_MARGIN))};
+
 		// place to which chip stacks and bets are headed towards
 		inline constexpr glm::vec2 CENTER_OF_TABLE(VirtualResolution::WIDTH / 2, VirtualResolution::HEIGHT / 2);
 
