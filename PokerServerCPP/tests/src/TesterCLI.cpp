@@ -47,7 +47,7 @@ void TesterCLI::printCardsListFromDeck()
     std::cout << "CARDS LIST FROM DECK:" << std::endl;
     for (const auto& card : this->deckCopy)
     {
-        std::cout << i++ << ". " << CardFormatter::getCardName(card).wholeCardString() << std::endl;;
+        std::cout << i++ << ". " << CardFormatter::getCardName(card).wholeCardString() << std::endl;
     }
 }
 

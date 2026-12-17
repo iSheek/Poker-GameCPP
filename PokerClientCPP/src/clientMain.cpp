@@ -137,6 +137,12 @@ int main()
 		case GameEndStatus::FAILED_TO_HOST:
 			std::cout << "FAILED TO HOST!\n";
 			break;
+		case GameEndStatus::NICKNAME_TAKEN:
+			std::cout << "NICKNAME IS TAKEN!\n";
+			break;
+		case GameEndStatus::INVALID_NICKNAME:
+			std::cout << "INVALID NICKNAME!\n";
+			break;
 		}
 	}
 

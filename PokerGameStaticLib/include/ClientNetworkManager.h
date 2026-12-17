@@ -26,7 +26,16 @@
 
 //TODO : IMPLEMENT BETTER EXCEPTION HANDLING
 
-
+/**
+* @brief Enum class that represents result of the connection attempt
+*/
+enum class ConnectionResult
+{
+	COULD_NOT_CONNECT,
+	SUCCESS,
+	INVALID_NICKNAME,
+	NICKNAME_TAKEN
+};
 
 /**
 * @brief Class managing connection from client to the server.
@@ -137,9 +146,9 @@ public:
 	 * @param port The port number of the target server.
 	 * @param nickname The chosen display name for the local player.
 	 * 
-	 * @return boost::system::error_code with error code if something goes wrong, or without any if everything went good
+	 * @return ConnectionResult enum with the result of the attempt to connection
 	 */
-	boost::system::error_code tryToConnectToServer(std::string_view ipAddress, int port, std::string_view nickname);
+	ConnectionResult tryToConnectToServer(std::string_view ipAddress, int port, std::string_view nickname);
 
 	/**
 	* @brief Getter of the gameEndStatus

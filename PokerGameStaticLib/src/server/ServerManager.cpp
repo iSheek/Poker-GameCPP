@@ -5,7 +5,10 @@
 #include "ServerManager.h"
 #include "HumanPlayerLogic.h"
 #include "NetworkPlayerChannel.h"
+#include "NickUtils.h"
+#include "NetworkCommands.h"
 #include <boost/asio.hpp>
+#include <nlohmann/json.hpp>
 #include <optional>
 #include <stdexcept>
 
@@ -45,6 +48,38 @@ namespace
 		}
 	}
 
+	/**
+	* @brief Helper function that sends answer to join request
+	* @param socket reference to existing socket
+	* @param declineReason optional value of the DeclineReason
+	* @return true if answer was sent successfully
+	*/
+	bool sendAnswerToJoinRequest(tcp::socket& socket, std::optional<DeclineReason> declineReason)
+	{
+		nlohmann::json jSend{};
+
+		if (declineReason.has_value())
+		{
+			jSend["method"] = NetworkCommand::CONNECTION_DECLINE;
+			jSend["data"]["declineReason"] = declineReason.value();
+		}
+		else
+		{
+			jSend["method"] = NetworkCommand::CONNECTION_SUCCESS;
+		}
+		
+		std::string serializedData{ jSend.dump() + '\n' };
+
+		boost::system::error_code error;
+		boost::asio::write(socket, boost::asio::buffer(serializedData), error);
+		if (error)
+		{
+			std::cerr << error.message() << '\n';
+			return false;
+		}
+		return true;
+	}
+
 }
 
 void ServerManager::startAccepting()
@@ -61,14 +96,29 @@ void ServerManager::startAccepting()
 		if (!error)
 		{
 			playerInfo = readInfoFromSocket(*pSocket);
+
 		}
 
 		if (playerInfo.has_value())
 		{
-			PlayerNode playerNode;
-			playerNode.socket = pSocket;
-			playerNode.playerInfo = playerInfo.value();
-			this->playerNodes.push_back(playerNode);
+			std::optional<DeclineReason> declineReason{};
+			if (!NickUtils::isNickValid(playerInfo.value().name))
+			{
+				declineReason.emplace(DeclineReason::INVALID_NICKNAME);
+			}
+			else if(std::any_of(playerNodes.begin(), playerNodes.end(),
+				[&playerInfo](const PlayerNode& a) {return a.playerInfo.name == playerInfo.value().name; }))
+			{
+				declineReason.emplace(DeclineReason::EXISTING_NICKNAME);
+			}
+			if(sendAnswerToJoinRequest(*pSocket, declineReason) && !declineReason.has_value())
+			{
+				PlayerNode playerNode;
+				playerNode.socket = pSocket;
+				playerNode.playerInfo = playerInfo.value();
+				this->playerNodes.push_back(playerNode);
+			}
+			
 		}
 
 		std::cout << "Waiting for players " << this->playerNodes.size()

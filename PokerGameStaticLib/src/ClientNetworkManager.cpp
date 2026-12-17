@@ -85,7 +85,7 @@ void ClientNetworkManager::handleRenderTable(const nlohmann::json& jReceived)
 	}
 	catch (const std::exception& e)
 	{
-
+		std::cout << "ERROR: " << e.what() << '\n';
 	}
 }
 
@@ -100,7 +100,7 @@ void ClientNetworkManager::handleOnPlayerAction(const nlohmann::json& jReceived)
 	}
 	catch (const std::exception& e)
 	{
-
+		std::cout << "ERROR: " << e.what() << '\n';
 	}
 }
 
@@ -113,7 +113,7 @@ void ClientNetworkManager::handleOnCommunityCardDealt(const nlohmann::json& jRec
 	}
 	catch (const std::exception& e)
 	{
-
+		std::cout << "ERROR: " << e.what() << '\n';
 	}
 
 }
@@ -182,7 +182,7 @@ void ClientNetworkManager::runLoop()
 	ioContext.run();
 }
 
-boost::system::error_code ClientNetworkManager::tryToConnectToServer(std::string_view ipAddress, int port, std::string_view nickname)
+ConnectionResult ClientNetworkManager::tryToConnectToServer(std::string_view ipAddress, int port, std::string_view nickname)
 {
 	boost::system::error_code error;
 	boost::asio::ip::tcp::resolver resolver{socket.get_executor()};
@@ -190,14 +190,16 @@ boost::system::error_code ClientNetworkManager::tryToConnectToServer(std::string
 
 	if (error)
 	{
-		return error;
+		std::cerr << error.message() << '\n';
+		return ConnectionResult::COULD_NOT_CONNECT;
 	}
 
 	boost::asio::connect(this->socket, resolved, error);
 
 	if (error)
 	{
-		return error;
+		std::cerr << error.message() << '\n';
+		return ConnectionResult::COULD_NOT_CONNECT;
 	}
 
 	
@@ -213,15 +215,50 @@ boost::system::error_code ClientNetworkManager::tryToConnectToServer(std::string
 		boost::asio::write(this->socket, boost::asio::buffer(message), error);
 		if (error)
 		{
-			return error;
+			std::cerr << error.message() << '\n';
+			return ConnectionResult::COULD_NOT_CONNECT;
 		}
+
+		boost::asio::read_until(this->socket, this->receiveBuffer, '\n', error);
+		if (error)
+		{
+			std::cerr << error.message() << '\n';
+			return ConnectionResult::COULD_NOT_CONNECT;
+		}
+
+		std::istream is(&receiveBuffer);
+		std::getline(is, message);
+
+		nlohmann::json jReceived{nlohmann::json::parse(message)};
+
+		NetworkCommand receivedCommand{ jReceived["method"].get<NetworkCommand>()};
+
+		if (receivedCommand == NetworkCommand::CONNECTION_SUCCESS)
+		{
+			return ConnectionResult::SUCCESS;
+		}
+		else if (receivedCommand == NetworkCommand::CONNECTION_DECLINE)
+		{
+			DeclineReason declineReason{jReceived["data"]["declineReason"].get<DeclineReason>()};
+			if (declineReason == DeclineReason::INVALID_NICKNAME)
+			{
+				return ConnectionResult::INVALID_NICKNAME;
+			}
+			else if (declineReason == DeclineReason::EXISTING_NICKNAME)
+			{
+				return ConnectionResult::NICKNAME_TAKEN;
+			}
+			else throw std::runtime_error{ "WRONG ANSWER TO CONNECTION" };
+		}
+		else throw std::runtime_error{ "WRONG ANSWER TO CONNECTION" };
+
 	}
 	catch (const std::exception& e)
 	{
 		std::cout << "ERROR: " << e.what() << "\n";
-		return boost::asio::error::invalid_argument;	// error enum implicitly converts to error_code
+		return ConnectionResult::COULD_NOT_CONNECT;
 	}
 
-	return boost::system::error_code{};
+	return ConnectionResult::COULD_NOT_CONNECT;
 }
 

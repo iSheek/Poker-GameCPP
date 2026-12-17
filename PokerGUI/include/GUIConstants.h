@@ -399,6 +399,8 @@ namespace GUIConstants
 		inline constexpr Cstr CONNECTION_LOST_TEXT{ "CONNECTION LOST" };
 		inline constexpr Cstr FAILED_TO_HOST_TEXT{ "FAILED TO HOST" };
 		inline constexpr Cstr RETRY_BUTTON_TEXT{ "RETRY" };
+		inline constexpr Cstr NICKNAME_TAKEN_TEXT{ "NICKNAME IS ALREADY TAKEN" };
+		inline constexpr Cstr INVALID_NICKNAME_TEXT{ "INVALID NICKNAME" };
 	}
 
 	namespace WaitingForPlayersOverlay
