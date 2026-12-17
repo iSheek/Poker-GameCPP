@@ -120,8 +120,9 @@ public:
 	/**
 	* @brief Method that draws text using ImGui
 	* @param layout offsets and sizes of the layout, used for drawing
+	* @param willShowSpectatorMode if true gui will show spectator mode
 	*/
-	void drawText(const ViewportLayout& layout) const;
+	void drawText(const ViewportLayout& layout, bool willShowSpectatorMode) const;
 
 	/**
 	* @brief Method that finds player from nick and calls PlayerSlot::setLastAction() to set his last action, and if there is a raise clears every other player's last action
@@ -130,4 +131,13 @@ public:
 	* @param playerAction action of the player
 	*/
 	void setPlayerLastAction(const std::string& playerNick, const PlayerAction& playerAction);
+
+	/**
+	* @brief Method that gets if local player is out
+	* @return true if local player is out of the game
+	*/
+	bool getIsLocalPlayerOut() const
+	{
+		return playerSlots[nickSlotMap.at(ourNickname)].getIsOutOfGame();
+	}
 };

@@ -231,7 +231,7 @@ void TableView::showPlayersCardsForShowdown(const ShowdownResult& result)
 	}
 }
 
-void TableView::drawText(const ViewportLayout& layout) const
+void TableView::drawText(const ViewportLayout& layout, bool willShowSpectatorMode) const
 {
 	float fontSize{ static_cast<float>(TableSlot::BASE_TEXT_HEIGHT * layout.scale) };
 	auto font{ ImGui::GetFont() };
@@ -281,6 +281,14 @@ void TableView::drawText(const ViewportLayout& layout) const
 					TableSlot::LABEL_TEXT_COLOR, actionInfos, TableSlot::LABEL_BACKGROUND_COLOR, TableSlot::MINIMAL_LABEL_BACKGROUND_SIZE);
 			}
 		}
+	}
+
+	if (getIsLocalPlayerOut() && willShowSpectatorMode)
+	{
+		std::array<std::string, 2> spectatorTexts{TableSlot::SPECTATOR_FIRST_LINE, TableSlot::SPECTATOR_SECOND_LINE};
+
+		drawLabelWithBackground(layout, font, TableSlot::LABEL_TEXT_SIZE * layout.scale, playerSlots[nickSlotMap.at(ourNickname)].getLabelAnchor(),
+			TableSlot::LABEL_TEXT_COLOR, spectatorTexts, TableSlot::LABEL_BACKGROUND_COLOR, TableSlot::MINIMAL_LABEL_BACKGROUND_SIZE);
 	}
 
 	if (potChipStack.getAmount() > 0)

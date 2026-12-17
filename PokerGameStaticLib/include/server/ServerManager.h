@@ -54,7 +54,7 @@ private:
 	void startAccepting();
 
 	/**
-	* @brief Helper method that removes disconnected players and gives players who lost information that they lost
+	* @brief Helper method that removes disconnected players and marks losers
 	* @details It should be called after every playRound() call
 	*/
 	void handleEliminatedPlayers();
@@ -84,7 +84,7 @@ public:
 	* @brief Method that sets everything up for game manager
 	* 
 	* @details It prepares every node for each player and adds every player to the TexasHoldemManager object
-	* after that is done, the game starts and game manager is controlling the flow of the game, TODO it doesn't return normally only when exception is caught
+	* after that is done, the game starts and game manager is controlling the flow of the game
 	* 
 	* @param startingChips amount of starting chips of every player
 	* @param stopToken stop_token that is used for stopping the game loop if stop is requested

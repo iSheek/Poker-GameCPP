@@ -64,7 +64,6 @@ private:
 
 
 
-    // TODO REMOVE
     std::vector<std::string> eventLog{};
 
     /**
