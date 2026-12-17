@@ -284,7 +284,7 @@ void Application::renderGame(const ViewportLayout& layoutInfo)
 
     if (tableView.has_value())
     {
-        tableView.value().drawText(layoutInfo);
+        tableView.value().drawText(layoutInfo, lastGameSettings.isMultiplayer);
     }
 
     #ifndef NDEBUG
@@ -351,7 +351,7 @@ void Application::drawEndGameOptions(const ViewportLayout& layoutInfo)
     ImGui::Begin("##ENDGAMEOPTIONS", nullptr,
         ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
 
-    ImVec2 buttonSize{ ImGui::GetContentRegionAvail().x/2, 0 };
+    ImVec2 buttonSize{ ImGui::GetContentRegionAvail().x / 2, 0 };
 
     switch (gameEndStatus.value())
     {
@@ -381,9 +381,13 @@ void Application::drawEndGameOptions(const ViewportLayout& layoutInfo)
         break;
     }
 
-    if (!lastGameSettings.isMultiplayer || gameEndStatus.value() == GameEndStatus::FAILED_TO_CONNECT || gameEndStatus.value() == GameEndStatus::FAILED_TO_HOST)
-    {
-        if (ImGui::Button(lastGameSettings.isMultiplayer? EndGameOverlay::RETRY_BUTTON_TEXT : EndGameOverlay::RESTART_BUTTON_TEXT, buttonSize))
+    bool didCorrectlyEndMP{ lastGameSettings.isMultiplayer && (gameEndStatus.value() == GameEndStatus::WIN || gameEndStatus.value() == GameEndStatus::LOSE) };
+    bool didNotConnectCorrectly{ gameEndStatus.value() == GameEndStatus::FAILED_TO_CONNECT || gameEndStatus.value() == GameEndStatus::FAILED_TO_HOST };
+
+    if (didCorrectlyEndMP || didNotConnectCorrectly || !lastGameSettings.isMultiplayer)
+    {   
+        bool hostMPCorrectlyEnd{ didCorrectlyEndMP && lastGameSettings.isHost };
+        if (ImGui::Button((!lastGameSettings.isMultiplayer || hostMPCorrectlyEnd)? EndGameOverlay::RESTART_BUTTON_TEXT : EndGameOverlay::RETRY_BUTTON_TEXT, buttonSize))
         {
             startGame(lastGameSettings);
         }

@@ -145,7 +145,6 @@ void ServerManager::handleEliminatedPlayers()
 		else if (session.pHumanPlayer->getChips() == 0)
 		{
 			session.hasEndedTheGame = true;
-			session.pNetworkChannel->sendGameEnded(false);
 		}
 	}
 }
@@ -192,11 +191,16 @@ void ServerManager::startGame(int startingChips, std::stop_token stopToken)
 
 		if (!stopToken.stop_requested())
 		{
-			auto it{ std::find_if(playersInSession.begin(), playersInSession.end(), [](const PlayerSession& session) {return !session.hasEndedTheGame; }) };
-			if (it != playersInSession.end())
+			for (auto& player : playersInSession )
 			{
-				it->pNetworkChannel->sendGameEnded(true);
-				it->hasEndedTheGame = true;
+				if (player.pNetworkChannel->getIsConnectionLost()) continue;
+				bool hasWon{ false };
+				if (!player.hasEndedTheGame)
+				{
+					hasWon = true;
+				}
+				player.pNetworkChannel->sendGameEnded(hasWon);
+				player.hasEndedTheGame = true;
 			}
 		}
 

@@ -326,6 +326,9 @@ namespace GUIConstants
 		inline constexpr ImU32 LABEL_TEXT_COLOR{ IM_COL32(255,255,255,235) };
 		inline constexpr ImU32 LABEL_BACKGROUND_COLOR{ IM_COL32(0,0,0,150) };
 
+		inline constexpr Cstr SPECTATOR_FIRST_LINE{ "SPECTATING" };
+		inline constexpr Cstr SPECTATOR_SECOND_LINE{ "ESC - MENU" };
+
 		inline constexpr glm::vec2 MINIMAL_LABEL_BACKGROUND_SIZE{static_cast<float>(TableSlot::WIDTH - (2*TableSlot::MARGIN)), 
 			static_cast<float>((LABEL_TEXT_SIZE*2) + LABEL_TEXT_MARGIN + (2*LABEL_TEXT_EDGE_MARGIN))};
 
