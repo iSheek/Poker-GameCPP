@@ -124,7 +124,7 @@ public:
 	void drawText(const ViewportLayout& layout) const;
 
 	/**
-	* @brief Method that finds player from nick and calls PlayerSlot::setLastAction() to set his last action
+	* @brief Method that finds player from nick and calls PlayerSlot::setLastAction() to set his last action, and if there is a raise clears every other player's last action
 	* @details It skips if playerNick is local player's
 	* @param playerNick player's nickname that we want to change last action
 	* @param playerAction action of the player

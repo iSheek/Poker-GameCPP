@@ -291,6 +291,13 @@ void TableView::drawText(const ViewportLayout& layout) const
 
 void TableView::setPlayerLastAction(const std::string& playerNick, const PlayerAction& playerAction)
 {
+	if (playerAction.actionType == ActionType::RAISE)
+	{
+		for (auto& playerSlot : playerSlots)
+		{
+			playerSlot.clearLastAction();
+		}
+	}
 	if (playerNick == ourNickname) return;
 
 	auto it{ nickSlotMap.find(playerNick)};
@@ -300,7 +307,7 @@ void TableView::setPlayerLastAction(const std::string& playerNick, const PlayerA
 		assert(false);
 		return;
 	}
-	playerSlots[it->second].setLastAction(playerAction);
+	playerSlots[it->second].setLastAction(playerAction);	
 }
 
 void TableView::setupPlayerSlots(const std::vector<PublicPlayerInfo>& playerInfos, const Texture& chipTexture, const Texture& cardTexture, const Texture& cardFrameTexture)
