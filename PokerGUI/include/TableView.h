@@ -13,6 +13,7 @@
 #include "PlayerSlot.h"
 #include "GUIConstants.h"
 #include "TableState.h"
+#include "PlayerAction.h"
 
 #include <vector>
 #include <array>
@@ -27,7 +28,7 @@ class TableView
 private:
 	std::vector<PlayerSlot> playerSlots{};														///< vector containing all PlayerSlots objects
 	ChipStack potChipStack;																		///< object representing a stack of chips for the pot
-	std::array<CardObject, GUIConstants::Table::COMMUNITY_CARDS_COUNT> communityCards;		///< array for community cards
+	std::array<CardObject, GUIConstants::Table::COMMUNITY_CARDS_COUNT> communityCards;			///< array for community cards
 	int visibleCommunityCards{};																///< information how many community cards are visible
 																								
 	std::string ourNickname{};																	///< local player's nickname (us)
@@ -94,6 +95,10 @@ public:
 	*/
 	void endDeal()
 	{
+		for (auto& playerSlot : playerSlots)
+		{
+			playerSlot.clearLastAction();
+		}
 		isWaitingForNextDeal = true;
 	}
 
@@ -117,4 +122,12 @@ public:
 	* @param layout offsets and sizes of the layout, used for drawing
 	*/
 	void drawText(const ViewportLayout& layout) const;
+
+	/**
+	* @brief Method that finds player from nick and calls PlayerSlot::setLastAction() to set his last action
+	* @details It skips if playerNick is local player's
+	* @param playerNick player's nickname that we want to change last action
+	* @param playerAction action of the player
+	*/
+	void setPlayerLastAction(const std::string& playerNick, const PlayerAction& playerAction);
 };

@@ -16,12 +16,19 @@
 #include "GUIPlayerChannel.h"
 #include "GameApplication.h"
 #include "PlayerSlot.h"
+#include <concepts>
 #include <iostream>
+#include <string>
 
 
 using namespace GUIConstants;
 
 namespace {
+    template <typename T> concept StringProducer = requires(T a)
+    {
+        { a() } -> std::convertible_to<std::string>;
+    };
+
     struct EventVisitor
     {
         std::vector<std::string>& eventLogRef;
@@ -33,14 +40,24 @@ namespace {
         ActionHud& actionHudRef;
         std::optional<GameEndStatus>& gameEndStatusRef;
 
+    private: 
+        void writeToDebugLog([[maybe_unused]] StringProducer auto&& messageBuilder)
+        {
+        #ifndef NDEBUG
+            eventLogRef.push_back(messageBuilder());
+        #endif 
+        }
+    public:
         void operator()(const TableStateEvent& event)
         {
-            std::string toPush{ "TABLESTATE: "};
-            toPush += "AMOUNT TO CALL: ";
-            toPush += std::to_string(event.tableState.amountToCall);
-            toPush += " CURRENT POT: ";
-            toPush += std::to_string(event.tableState.currentPot);
-            eventLogRef.push_back(toPush);
+            writeToDebugLog([&]() {
+                std::string toPush{ "TABLESTATE: " };
+                toPush += "AMOUNT TO CALL: ";
+                toPush += std::to_string(event.tableState.amountToCall);
+                toPush += " CURRENT POT: ";
+                toPush += std::to_string(event.tableState.currentPot);
+                return toPush;
+                });
 
             if (!tableViewRef.has_value())
             {
@@ -51,27 +68,36 @@ namespace {
         }
         void operator()(const PlayerActionEvent& event)
         {
-            std::string toPush{ "PLAYERACTIONEVENT: " };
-            toPush += "PLAYER: ";
-            toPush += event.playerName + " ";
-            toPush += ActionFormatter::getStringFromAction(event.action.actionType);
-            toPush += " AMOUNT: ";
-            toPush += std::to_string(event.action.amount);
-            eventLogRef.push_back(toPush);
+            writeToDebugLog([&]() {
+                std::string toPush{ "PLAYERACTIONEVENT: " };
+                toPush += "PLAYER: ";
+                toPush += event.playerName + " ";
+                toPush += ActionFormatter::getStringFromAction(event.action.actionType);
+                toPush += " AMOUNT: ";
+                toPush += std::to_string(event.action.amount);
+                return toPush;
+                });
+
+            if (tableViewRef.has_value())
+            {
+                tableViewRef.value().setPlayerLastAction(event.playerName, event.action);
+            }
         }
         void operator()(const ShowdownEvent& event)
         {
-            std::string toPush{ "SHOWDOWN: " };
-            toPush += "WINNERS: ";
-            for (const auto& t : event.result.potWinners)
-            {
-                for (const auto& w : t.winnersNames)
+            writeToDebugLog([&]() {
+                std::string toPush{ "SHOWDOWN: " };
+                toPush += "WINNERS: ";
+                for (const auto& t : event.result.potWinners)
                 {
-                    toPush += w;
-                    toPush += " ";
+                    for (const auto& w : t.winnersNames)
+                    {
+                        toPush += w;
+                        toPush += " ";
+                    }
                 }
-            }
-            eventLogRef.push_back(toPush);
+                return toPush;
+                });
 
             if (tableViewRef.has_value())
             {
@@ -86,32 +112,39 @@ namespace {
         }
         void operator()(const CommunityCardDealtEvent& event)
         {
-            std::string toPush{ "COMMUNITY CARD DEALT: " };
-            auto card{ CardFormatter::getCardName(event.card) };
-            toPush += card.cardRankStr + " " + card.cardSuitStr;
-            eventLogRef.push_back(toPush);
+            writeToDebugLog([&]() {
+                std::string toPush{ "COMMUNITY CARD DEALT: " };
+                auto card{ CardFormatter::getCardName(event.card) };
+                toPush += card.cardRankStr + " " + card.cardSuitStr;
+                return toPush;
+                });
         }
         void operator()(const PlayerCardDealtEvent& event)
         {
-            std::string toPush{"PLAYER CARD DEALT: "};
-            auto card{ CardFormatter::getCardName(event.card) };
-            toPush += card.cardRankStr + " " + card.cardSuitStr;
-            eventLogRef.push_back(toPush);
+            writeToDebugLog([&]() {
+                std::string toPush{ "PLAYER CARD DEALT: " };
+                auto card{ CardFormatter::getCardName(event.card) };
+                toPush += card.cardRankStr + " " + card.cardSuitStr;
+                return toPush;
+                });
         }
         void operator()(const GameEndEvent& event)
         {
-            std::string toPush{ "GAME END: " };
-            toPush += GameEndStatusFormatter::getStringFromStatus(event.gameEndStatus);
-            eventLogRef.push_back(toPush);
+            writeToDebugLog([&]() {
+                std::string toPush{ "GAME END: " };
+                toPush += GameEndStatusFormatter::getStringFromStatus(event.gameEndStatus);
+                return toPush;
+                });
             gameEndStatusRef.emplace(event.gameEndStatus);
         }
         void operator()(ActionRequestEvent& event)
         {
-            std::string toPush{ "YOUR TURN: " };
-            toPush += "YOUR CHIPS: " + std::to_string(event.playerState.currentChips);
-            toPush += " YOUR CURRENT BET: " + std::to_string(event.playerState.currentBet);
-            eventLogRef.push_back(toPush);
-
+            writeToDebugLog([&]() {
+                std::string toPush{ "YOUR TURN: " };
+                toPush += "YOUR CHIPS: " + std::to_string(event.playerState.currentChips);
+                toPush += " YOUR CURRENT BET: " + std::to_string(event.playerState.currentBet);
+                return toPush;
+                });
             if (tableViewRef.has_value())
             {
                 tableViewRef.value().setLocalPlayerCards(event.playerState.playersCards);
@@ -254,6 +287,7 @@ void Application::renderGame(const ViewportLayout& layoutInfo)
         tableView.value().drawText(layoutInfo);
     }
 
+    #ifndef NDEBUG
     ImGui::SetNextWindowCollapsed(true, ImGuiCond_Once);
     ImGui::Begin("DEBUGLOG");
     ImGui::BeginChild("LOGSCROLL");
@@ -261,6 +295,7 @@ void Application::renderGame(const ViewportLayout& layoutInfo)
     if (ImGui::GetScrollY() >= ImGui::GetScrollMaxY()) ImGui::SetScrollHereY(1.0f);
     ImGui::EndChild();
     ImGui::End();
+    #endif
     
     if (!isPaused)
     {
