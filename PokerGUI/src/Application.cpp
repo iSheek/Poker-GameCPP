@@ -297,6 +297,11 @@ void Application::renderGame(const ViewportLayout& layoutInfo)
     ImGui::End();
     #endif
     
+    if (tableView.has_value() && !actionRequest.has_value())
+    {
+        tableView.value().drawShowdownResult(layoutInfo);
+    }
+
     if (!isPaused)
     {
         actionHud.draw(layoutInfo, actionRequest);

@@ -62,6 +62,8 @@ private:
 	*/
 	void highlightIfCommunityCardOnList(const std::vector<Card>& cardsToHighlight);
 
+
+
 public:
 	/**
 	* @brief Main constructor of the class
@@ -154,4 +156,10 @@ public:
 	{
 		return playerSlots[nickSlotMap.at(ourNickname)].getIsOutOfGame();
 	}
+
+	/**
+	* @brief Method that draws results of the showdown on the screen where hud is placed
+	* @param layout offsets and sizes of the layout, used for drawing
+	*/
+	void drawShowdownResult(const ViewportLayout& layout) const;
 };

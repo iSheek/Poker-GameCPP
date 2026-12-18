@@ -219,8 +219,8 @@ namespace GUIConstants
 	{
 		inline constexpr int COMMUNITY_CARDS_COUNT{ 5 };
 
-		inline constexpr double SHOWDOWN_PAUSE{ 5.0 };		///< pause in seconds
-		inline constexpr double NO_SHOWDOWN_PAUSE{ 2.0 };	///< pause in seconds
+		inline constexpr double SHOWDOWN_PAUSE{ 8.0 };		///< pause in seconds
+		inline constexpr double NO_SHOWDOWN_PAUSE{ 3.0 };	///< pause in seconds
 	}
 
 
@@ -272,6 +272,8 @@ namespace GUIConstants
 			inline constexpr ImU32 IN_GAME_COLOR{IM_COL32( 255,255,255,255) };
 			inline constexpr ImU32 FOLDED_COLOR{ IM_COL32(170,170,170,255) };
 			inline constexpr ImU32 OUT_OF_GAME_COLOR{ IM_COL32(35,35,35,255) };
+
+			inline constexpr ImU32 POT_WINNER_COLOR{ IM_COL32(230, 205, 90, 255) };
 		}
 
 		inline constexpr auto OUT_OF_GAME_CHIPS_TEXT{ "OUT" };
@@ -403,6 +405,18 @@ namespace GUIConstants
 		static_assert(SLIDER_WIDTH_PERCENT > 0.0f);
 		static_assert(INPUT_WIDTH_PERCENT > 0.0f);
 		static_assert((SLIDER_WIDTH_PERCENT + INPUT_WIDTH_PERCENT) < 1.0f);
+
+		inline constexpr glm::vec2 MIDDLE_HUD_POINT{static_cast<float>((HUD_LEFT_EDGE + HUD_RIGHT_EDGE)/2.0f), static_cast<float>((HUD_TOP_EDGE+HUD_BOTTOM_EDGE)/2.0f)};
+		inline constexpr glm::vec2 HUD_SIZE{HUD_RIGHT_EDGE - HUD_LEFT_EDGE, HUD_TOP_EDGE - HUD_BOTTOM_EDGE};
+
+		inline constexpr Cstr SCORE_WINNER_TEXT{ "MAIN POT WINNER: " };
+		inline constexpr Cstr SCORE_SPLIT_TEXT{ "SPLIT POT: " };
+		inline constexpr Cstr SCORE_SPLIT_PLAYERS_TEXT{ " PLAYERS" };
+		inline constexpr Cstr SCORE_WINNING_HAND_TEXT{ "WINNING HAND: " };
+
+		inline constexpr int SCORE_TEXT_SIZE{ 16 };
+		inline constexpr ImU32 SCORE_BACKGROUND_COLOR{ IM_COL32(0,0,0,170) };
+		inline constexpr ImU32 SCORE_TEXT_COLOR{ IM_COL32(255,255,255,255) };
 	}
 
 	namespace EndGameOverlay

@@ -5,6 +5,7 @@
 
 #include "TableView.h"
 #include "ChipStack.h"
+#include "CardFormatter.h"
 #include "Framebuffer.h"
 #include "ShowdownResult.h"
 #include "PlayerAction.h"
@@ -242,13 +243,37 @@ void TableView::drawText(const ViewportLayout& layout, bool willShowSpectatorMod
 	float fontSize{ static_cast<float>(TableSlot::BASE_TEXT_HEIGHT * layout.scale) };
 	auto font{ ImGui::GetFont() };
 
+	const std::vector<PotWinners>* allPotWinners{};
+
+	if (showdownResult.has_value())
+	{
+		allPotWinners = &showdownResult.value().potWinners;
+	}
+
 	for (const auto& playerSlot : playerSlots)
 	{
 		std::string firstLineString{ playerSlot.getNickname() };
 		std::string secondLineString{ std::to_string(playerSlot.getChipsAmount()) };
 		ImU32 textColor{};
-
-		if (playerSlot.getIsOutOfGame())
+		
+		bool isWinner{ false };
+		if (allPotWinners != nullptr)
+		{
+			for (const auto& potWinners : *allPotWinners)
+			{
+				auto it{ std::find(potWinners.winnersNames.begin(), potWinners.winnersNames.end(), playerSlot.getNickname()) };
+				if (it != potWinners.winnersNames.end())
+				{
+					isWinner = true;
+					break;
+				}
+			}
+		}
+		if (isWinner)
+		{
+			textColor = TableSlot::TEXT_COLOR::POT_WINNER_COLOR;
+		}
+		else if (playerSlot.getIsOutOfGame())
 		{
 			textColor = TableSlot::TEXT_COLOR::OUT_OF_GAME_COLOR;
 			secondLineString = TableSlot::OUT_OF_GAME_CHIPS_TEXT;
@@ -322,6 +347,57 @@ void TableView::setPlayerLastAction(const std::string& playerNick, const PlayerA
 		return;
 	}
 	playerSlots[it->second].setLastAction(playerAction);	
+}
+
+void TableView::drawShowdownResult(const ViewportLayout& layout) const
+{
+	if (!showdownResult.has_value()) return;
+
+	const auto& result{ showdownResult.value() };
+
+	if (result.potWinners.empty()) return;
+	if (result.potWinners[0].winnersNames.empty()) return;
+
+
+
+	auto it{ std::find_if(result.playersHands.begin(), result.playersHands.end(),
+		[&result](const PlayerHand& playerHand) {
+		return playerHand.name == result.potWinners[0].winnersNames[0];
+		}) };
+
+	std::optional<PokerHand> winningHand{};
+
+	if (it != result.playersHands.end())
+	{
+		winningHand.emplace(it->hand.hand);
+	}
+
+	std::string firstLine{ };
+
+
+	if (result.potWinners[0].winnersNames.size() == 1)
+	{
+		firstLine = Hud::SCORE_WINNER_TEXT;
+		firstLine += result.potWinners[0].winnersNames[0];
+	}
+	else if (result.potWinners[0].winnersNames.size() > 1)
+	{
+		firstLine = Hud::SCORE_SPLIT_TEXT;
+		firstLine += std::to_string(result.potWinners[0].winnersNames.size());
+		firstLine += Hud::SCORE_SPLIT_PLAYERS_TEXT;
+	}
+	
+	std::string secondLine{};
+
+	if (winningHand.has_value())
+	{
+		secondLine = Hud::SCORE_WINNING_HAND_TEXT;
+		secondLine += CardFormatter::getHandName(winningHand.value());
+	}
+	
+	drawLabelWithBackground(layout, ImGui::GetFont(), Hud::SCORE_TEXT_SIZE*layout.scale, Hud::MIDDLE_HUD_POINT, Hud::SCORE_TEXT_COLOR, 
+		{ {firstLine, secondLine} }, Hud::SCORE_BACKGROUND_COLOR, Hud::HUD_SIZE);
+
 }
 
 void TableView::setupPlayerSlots(const std::vector<PublicPlayerInfo>& playerInfos, const Texture& chipTexture, const Texture& cardTexture, const Texture& cardFrameTexture)
