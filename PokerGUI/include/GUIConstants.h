@@ -326,7 +326,7 @@ namespace GUIConstants
 		inline constexpr int LABEL_TEXT_MARGIN{ 2 };
 		inline constexpr int LABEL_TEXT_EDGE_MARGIN{ 2 };
 
-		inline constexpr int LABEL_TEXT_SIZE{ 14 };
+		inline constexpr float LABEL_TEXT_SIZE{ 14 };
 		inline constexpr ImU32 LABEL_TEXT_COLOR{ IM_COL32(255,255,255,235) };
 		inline constexpr ImU32 LABEL_BACKGROUND_COLOR{ IM_COL32(0,0,0,150) };
 
@@ -434,6 +434,28 @@ namespace GUIConstants
 		inline constexpr int SCORE_TEXT_SIZE{ 16 };
 		inline constexpr ImU32 SCORE_BACKGROUND_COLOR{ IM_COL32(0,0,0,170) };
 		inline constexpr ImU32 SCORE_TEXT_COLOR{ IM_COL32(255,255,255,255) };
+
+		namespace LocalHandName
+		{
+			inline constexpr int CARDS_GAP{ 16 };
+
+			// this constants relies that CENTERS_OF_SLOTS[0] is local player's
+			inline constexpr glm::vec2 NAME_ANCHOR
+			{ ((TableSlot::getCardCenter(TableSlot::CENTERS_OF_SLOTS[0],1)).x - SpriteConstants::CARD_VISIBLE_WIDTH / 2 - CARDS_GAP),
+			((TableSlot::getCardCenter(TableSlot::CENTERS_OF_SLOTS[0], 1)).y) };
+			
+			inline constexpr float TEXT_SIZE{ 10 };
+			static_assert (TEXT_SIZE <= TableSlot::LABEL_TEXT_SIZE);
+			
+			inline constexpr Cstr FIRST_LINE{ "YOUR HAND:" };
+			inline constexpr ImU32 TEXT_COLOR{TableSlot::TEXT_COLOR::POT_WINNER_COLOR};
+			inline constexpr ImU32 BACKGROUND_COLOR{ TableSlot::LABEL_BACKGROUND_COLOR };
+
+			inline constexpr int BACKGROUND_WIDTH{ 72 };
+			inline constexpr glm::vec2 MINIMAL_BACKGROUND{ BACKGROUND_WIDTH, (2 * TEXT_SIZE) + TableSlot::LABEL_TEXT_MARGIN + (2 * TableSlot::LABEL_TEXT_EDGE_MARGIN) };
+			
+
+		}
 	}
 
 	namespace EndGameOverlay

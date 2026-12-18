@@ -227,4 +227,13 @@ public:
 	{
 		return GUIConstants::TableSlot::getDealerMarkerAnchor(baseTablePosition);
 	}
+
+	/**
+	* @brief Getter of the logical cards of the player
+	* @return array of both player's logical cards
+	*/
+	std::array<Card, 2> getLogicalCards() const
+	{
+		return { {playerCards[0].getCard(), playerCards[1].getCard()}};
+	}
 };

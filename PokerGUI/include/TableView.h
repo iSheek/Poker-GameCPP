@@ -36,6 +36,7 @@ private:
 	std::optional<ShowdownResult> showdownResult{};												///< object containing optional results of the showdown
 	std::string playerWithCurrentMove{};														///< name of the player who currently has move
 	std::string dealerName{};																	///< name of the player who is the dealer
+	std::optional<PokerHand> ourCurrentHand{};													///< object holding our current highest hand
 
 
 	/**
@@ -65,7 +66,10 @@ private:
 	*/
 	void highlightIfCommunityCardOnList(const std::vector<Card>& cardsToHighlight);
 
-
+	/**
+	* @brief Helper method that highlights cards that are in our current highest hand
+	*/
+	void highlightOurCurrentHand();
 
 public:
 	/**
@@ -128,6 +132,7 @@ public:
 	void setLocalPlayerCards(const std::array<Card, 2>& cards)
 	{
 		playerSlots.at(nickSlotMap.at(ourNickname)).setRealCards(cards);
+		refreshHighlight();
 	}
 
 	/**
