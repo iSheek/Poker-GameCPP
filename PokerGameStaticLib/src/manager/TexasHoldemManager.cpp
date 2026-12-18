@@ -123,6 +123,7 @@ void TexasHoldemManager::bettingRound(int startingIndex)
 			if (this->currentTableState.currentHighestBet <= pPlayer->getCurrentBet()) this->currentTableState.amountToCall = 0;
 			else currentTableState.amountToCall = this->currentTableState.currentHighestBet - pPlayer->getCurrentBet();
 
+			this->currentTableState.playerWithCurrentMove = pPlayer->getPlayerName();
 			if (this->outputHandlers.size() != 0)
 			{
 				std::vector<PublicPlayerInfo> publicInfo{ getEveryPlayersPublicInfo() };		
@@ -226,10 +227,12 @@ void TexasHoldemManager::bettingRound(int startingIndex)
 			// if there's only max one player, then we don't ask another players
 			if (std::count_if(pPlayers.begin(), pPlayers.end(), [](const std::shared_ptr<PlayerLogicParent>& a) { return !a->getHasFolded(); }) <= 1)
 			{
+				this->currentTableState.playerWithCurrentMove.clear();
 				return;
 			}
 		}
 	}
+	this->currentTableState.playerWithCurrentMove.clear();
 
 }
 
@@ -238,6 +241,15 @@ void TexasHoldemManager::blindsPhase()
 	if (pPlayers.size() < 2) throw std::range_error("ERROR NOT ENOUGH PLAYERS");
 
 	this->currentTableState.currentHighestBet = smallBlind;
+
+	if (pPlayers.size() > 2)
+	{
+		currentTableState.dealerName = pPlayers[pPlayers.size() - 1]->getPlayerName();
+	}
+	else
+	{
+		currentTableState.dealerName = pPlayers[0]->getPlayerName();
+	}
 
 
 	int p1Chips = pPlayers[0]->getChips();

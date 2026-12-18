@@ -218,4 +218,13 @@ public:
 			}
 		}
 	}
+
+	/**
+	* @brief Getter of the anchor for the dealer's marker
+	* @return vec2 in virtual dimension of anchor for the dealer's marker
+	*/
+	glm::vec2 getDealerMarkerAnchor() const
+	{
+		return GUIConstants::TableSlot::getDealerMarkerAnchor(baseTablePosition);
+	}
 };

@@ -274,6 +274,8 @@ namespace GUIConstants
 			inline constexpr ImU32 OUT_OF_GAME_COLOR{ IM_COL32(35,35,35,255) };
 
 			inline constexpr ImU32 POT_WINNER_COLOR{ IM_COL32(230, 205, 90, 255) };
+
+			inline constexpr ImU32 HAS_MOVE_COLOR{ IM_COL32(120, 200, 255, 255) };
 		}
 
 		inline constexpr auto OUT_OF_GAME_CHIPS_TEXT{ "OUT" };
@@ -377,6 +379,21 @@ namespace GUIConstants
 
 		// text aligned to the left
 		inline constexpr glm::vec2 POT_TEXT_ANCHOR{POT_STACK_CENTER.x + (Chipstacks::STACK_BOX_WIDTH/2) + Chipstacks::STACK_BOX_GAP, POT_STACK_CENTER.y};
+
+		inline constexpr float DEALER_MARKER_RADIUS{TEXT_HEIGHT / 2.0f};
+
+		inline constexpr glm::vec2 getDealerMarkerAnchor(glm::vec2 centerOfSlot)
+		{
+			return{centerOfSlot.x - (WIDTH/2.0f) + MARGIN + DEALER_MARKER_RADIUS,
+			getTextAnchor(centerOfSlot, 1).y};
+		}
+
+		inline constexpr Cstr DEALER_MARKER_SYMBOL{ "D" };
+		inline constexpr float DEALER_MARKER_SYMBOL_SIZE{ BASE_TEXT_HEIGHT };
+		static_assert(DEALER_MARKER_SYMBOL_SIZE <= (2 * DEALER_MARKER_RADIUS));
+
+		inline constexpr ImU32 DEALER_MARKER_BACKGROUND_COLOR{ IM_COL32(240, 240, 240, 255) };
+		inline constexpr ImU32 DEALER_MARKER_SYMBOL_COLOR{ IM_COL32(20, 20, 20, 255) };
 	}
 
 	namespace Hud
