@@ -34,6 +34,9 @@ private:
 	std::unordered_map<std::string, int> nickSlotMap{};											///< map for getting what slot does each nickname have, value is an index for playerSlots (not slot number of the table
 	bool isWaitingForNextDeal{ true };															///< flag that tells whether we are waiting for the next deal or not, starts as true (since first event is a start of the deal)
 	std::optional<ShowdownResult> showdownResult{};												///< object containing optional results of the showdown
+	std::string playerWithCurrentMove{};														///< name of the player who currently has move
+	std::string dealerName{};																	///< name of the player who is the dealer
+
 
 	/**
 	* @brief Helper method that sets up players' slots

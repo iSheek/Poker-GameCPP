@@ -140,6 +140,21 @@ namespace {
 			drawTextAtAnchor(layout, font, fontSize, secondTextAnchor, textColor, texts[1]);
 		}
 	}
+
+
+	/**
+	* @brief Helper function that draws dealer's marker at the anchor
+	* @param layout viewport layout for computing for the window's dimensions
+	* @param dealerMarkerAnchor anchor for the dealer's marker in virtual dimensions
+	*/
+	void drawDealerMarker(const ViewportLayout& layout, glm::vec2 dealerMarkerAnchor)
+	{
+		auto realAnchorLocation{ layout.getImGuiPosition(dealerMarkerAnchor) };
+
+		ImGui::GetBackgroundDrawList()->AddCircleFilled({realAnchorLocation.x, realAnchorLocation.y}, TableSlot::DEALER_MARKER_RADIUS*layout.scale, TableSlot::DEALER_MARKER_BACKGROUND_COLOR);
+		
+		drawTextAtAnchor(layout, ImGui::GetFont(), TableSlot::DEALER_MARKER_SYMBOL_SIZE * layout.scale, dealerMarkerAnchor, TableSlot::DEALER_MARKER_SYMBOL_COLOR, TableSlot::DEALER_MARKER_SYMBOL);
+	}
 }
 
 TableView::TableView(const std::vector<PublicPlayerInfo>& playerInfos, const std::string& ourNick, const Texture& chipTexture, const Texture& cardTexture, const Texture& cardFrameTexture) :
@@ -160,6 +175,9 @@ void TableView::update(const TableState& tableState, const std::vector<PublicPla
 {
 	std::array<bool, MAX_PLAYERS> updatedSlots{};
 	assert(playerInfos.size() <= playerSlots.size());
+
+	playerWithCurrentMove = tableState.playerWithCurrentMove;
+	dealerName = tableState.dealerName;
 
 	int betSum{ 0 };
 	for (const auto& playerInfo : playerInfos)
@@ -265,6 +283,10 @@ void TableView::drawText(const ViewportLayout& layout, bool willShowSpectatorMod
 			textColor = TableSlot::TEXT_COLOR::POT_WINNER_COLOR;
 			secondLineString += " (+" + std::to_string(chipGain.value()) + ")";
 		}
+		else if (playerSlot.getNickname() == playerWithCurrentMove)
+		{
+			textColor = TableSlot::TEXT_COLOR::HAS_MOVE_COLOR;
+		}
 		else if (playerSlot.getIsOutOfGame())
 		{
 			textColor = TableSlot::TEXT_COLOR::OUT_OF_GAME_COLOR;
@@ -284,6 +306,11 @@ void TableView::drawText(const ViewportLayout& layout, bool willShowSpectatorMod
 
 		drawTextAtAnchor(layout, font, fontSize, firstLineAnchor, textColor, firstLineString, TextAlignment::MIDDLE);
 		drawTextAtAnchor(layout, font, fontSize, secondLineAnchor, textColor, secondLineString, TextAlignment::MIDDLE);
+
+		if (playerSlot.getNickname() == dealerName)
+		{
+			drawDealerMarker(layout, playerSlot.getDealerMarkerAnchor());
+		}
 
 		if (!playerSlot.getIsOutOfGame() && playerSlot.getNickname() != ourNickname)
 		{
