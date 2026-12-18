@@ -243,12 +243,6 @@ void TableView::drawText(const ViewportLayout& layout, bool willShowSpectatorMod
 	float fontSize{ static_cast<float>(TableSlot::BASE_TEXT_HEIGHT * layout.scale) };
 	auto font{ ImGui::GetFont() };
 
-	const std::vector<PotWinners>* allPotWinners{};
-
-	if (showdownResult.has_value())
-	{
-		allPotWinners = &showdownResult.value().potWinners;
-	}
 
 	for (const auto& playerSlot : playerSlots)
 	{
@@ -256,22 +250,20 @@ void TableView::drawText(const ViewportLayout& layout, bool willShowSpectatorMod
 		std::string secondLineString{ std::to_string(playerSlot.getChipsAmount()) };
 		ImU32 textColor{};
 		
-		bool isWinner{ false };
-		if (allPotWinners != nullptr)
+
+		std::optional<long> chipGain{};
+		if (showdownResult.has_value())
 		{
-			for (const auto& potWinners : *allPotWinners)
+			auto it = showdownResult.value().chipGains.find(playerSlot.getNickname());
+			if (it != showdownResult.value().chipGains.end())
 			{
-				auto it{ std::find(potWinners.winnersNames.begin(), potWinners.winnersNames.end(), playerSlot.getNickname()) };
-				if (it != potWinners.winnersNames.end())
-				{
-					isWinner = true;
-					break;
-				}
+				chipGain.emplace(it->second);
 			}
 		}
-		if (isWinner)
+		if (chipGain.has_value())
 		{
 			textColor = TableSlot::TEXT_COLOR::POT_WINNER_COLOR;
+			secondLineString += " (+" + std::to_string(chipGain.value()) + ")";
 		}
 		else if (playerSlot.getIsOutOfGame())
 		{

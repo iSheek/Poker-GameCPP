@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cassert>
 #include <optional>
+#include <map>
 
 // when making ux outside console add commented methods from IOutputHandler
 
@@ -345,6 +346,7 @@ void TexasHoldemManager::showdownPhase()
 	}
 
 	std::vector<PotWinners> allPotWinners{};
+	std::map <std::string, long> winnerGains{};
 
 	for (const auto& pot : allPots)
 	{
@@ -375,8 +377,10 @@ void TexasHoldemManager::showdownPhase()
 		int splitAmount = pot.totalChips / static_cast<int>(winnersIndices.size());
 		int restFromSplit = pot.totalChips - static_cast<int>((splitAmount * winnersIndices.size()));
 		assert((splitAmount * static_cast<int>(winnersIndices.size()) + restFromSplit) == pot.totalChips);
+
 		for (auto i : winnersIndices )
 		{
+			winnerGains[pPlayers[i]->getPlayerName()] += splitAmount;
 			pPlayers[i]->addChips(splitAmount);
 		}
 
@@ -404,7 +408,7 @@ void TexasHoldemManager::showdownPhase()
 					playerToGetRestIndex = i;
 				}
 			}
-
+			winnerGains[pPlayers[playerToGetRestIndex]->getPlayerName()] += restFromSplit;
 			pPlayers[playerToGetRestIndex]->addChips(restFromSplit);
 		}
 
@@ -425,7 +429,13 @@ void TexasHoldemManager::showdownPhase()
 	{
 		sum += pot.potAmount;
 	}
+	long gainsSum{};
+	for (const auto& gain : winnerGains)
+	{
+		gainsSum += gain.second;
+	}
 	assert(sum == currentTableState.currentPot);
+	assert(gainsSum == currentTableState.currentPot);
 #endif
 
 	// this vector will be for output through network
@@ -451,7 +461,7 @@ void TexasHoldemManager::showdownPhase()
 		}
 	}
 
-	ShowdownResult showdownResult{ allPotWinners, playerHands };
+	ShowdownResult showdownResult{ allPotWinners, playerHands, winnerGains};
 
 	for (const auto& pOutputHandler : outputHandlers)
 	{
