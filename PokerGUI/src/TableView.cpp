@@ -10,6 +10,7 @@
 #include "ShowdownResult.h"
 #include "PlayerAction.h"
 #include "ActionFormatter.h"
+#include "HandEvaluator.h"
 
 #include "GUIConstants.h"
 #include <imgui.h>
@@ -42,10 +43,11 @@ namespace {
 	/**
 	* @brief Helper enum used for setting where text should be aligned from
 	*/
-	enum class TextAlignment
+	enum class Alignment
 	{
 		LEFT,
-		MIDDLE
+		MIDDLE,
+		RIGHT
 	};
 
 	/**
@@ -56,20 +58,24 @@ namespace {
 	* @param textAnchor location of the text anchor
 	* @param textColor color of the text
 	* @param text text to be drawn
-	* @param alignment where text should be aligned
+	* @param textAlignment where text should be aligned
 	*/
-	void drawTextAtAnchor(const ViewportLayout& layout, ImFont* font, float fontSize, glm::vec2 textAnchor, ImU32 textColor, const std::string& text, TextAlignment alignment = TextAlignment::MIDDLE)
+	void drawTextAtAnchor(const ViewportLayout& layout, ImFont* font, float fontSize, glm::vec2 textAnchor, ImU32 textColor, const std::string& text, Alignment textAlignment = Alignment::MIDDLE)
 	{
 		ImVec2 lineSize{ font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, text.c_str()) };
 
 		glm::vec2 linePos{ layout.getImGuiPosition(textAnchor) };
-		switch (alignment)
+		switch (textAlignment)
 		{
-		case TextAlignment::MIDDLE:
+		case Alignment::MIDDLE:
 			linePos.x -= lineSize.x / 2;
 			linePos.y -= lineSize.y / 2;
 			break;
-		case TextAlignment::LEFT:
+		case Alignment::LEFT:
+			linePos.y -= lineSize.y / 2;
+			break;
+		case Alignment::RIGHT:
+			linePos.x -= lineSize.x;
 			linePos.y -= lineSize.y / 2;
 			break;
 		default:
@@ -92,9 +98,10 @@ namespace {
 	* @param texts array containing up to 2 texts to be drawn
 	* @param backgroundColor color of the background
 	* @param minimalBackgroundSize minimal desired size of the background
+	* @param alignment where background should be aligned (for RIGHT means that the anchor means right edge of the background)
 	*/
 	void drawLabelWithBackground(const ViewportLayout& layout, ImFont* font, float fontSize, glm::vec2 textAnchor, ImU32 textColor, 
-		const std::array<std::string, 2>& texts, ImU32 backgroundColor, glm::vec2 minimalBackgroundSize)
+		const std::array<std::string, 2>& texts, ImU32 backgroundColor, glm::vec2 minimalBackgroundSize, Alignment alignment = Alignment::MIDDLE)
 	{
 		bool hasTwoLines{ !texts[1].empty() };
 		
@@ -118,6 +125,10 @@ namespace {
 
 		ImVec2 backgroundSize{ std::max(wholeTextSize.x, realPixelSize.x), std::max(wholeTextSize.y, realPixelSize.y)};
 
+		if (alignment == Alignment::RIGHT)
+		{
+			textAnchor.x -= backgroundSize.x / layout.scale / 2;
+		}
 		auto rectangleCenter{ layout.getImGuiPosition(textAnchor) };
 		
 		ImVec2 halfBackgroundSize{ backgroundSize.x / 2, backgroundSize.y / 2 };
@@ -126,6 +137,7 @@ namespace {
 
 		ImGui::GetBackgroundDrawList()->AddRectFilled(leftUpperCorner, rightDownCorner, backgroundColor);
 		
+
 		if (!hasTwoLines)
 		{
 			drawTextAtAnchor(layout, font, fontSize, textAnchor, textColor, texts[0]);
@@ -204,7 +216,6 @@ void TableView::update(const TableState& tableState, const std::vector<PublicPla
 		}
 		isWaitingForNextDeal = false;
 		showdownResult.reset();
-		refreshHighlight();
 	}
 
 	potChipStack.setAmount(static_cast<int>(tableState.currentPot - betSum));
@@ -224,8 +235,7 @@ void TableView::update(const TableState& tableState, const std::vector<PublicPla
 	{
 		communityCards[i].setCard(tableState.communityCards[i]);
 	}
-
-
+	refreshHighlight();
 }
 
 void TableView::appendSprites(std::vector<SpriteDrawData>& allSpritesData) const
@@ -304,8 +314,8 @@ void TableView::drawText(const ViewportLayout& layout, bool willShowSpectatorMod
 		glm::vec2 firstLineAnchor{ playerSlot.getTextAnchor(1) };
 		glm::vec2 secondLineAnchor{ playerSlot.getTextAnchor(2) };
 
-		drawTextAtAnchor(layout, font, fontSize, firstLineAnchor, textColor, firstLineString, TextAlignment::MIDDLE);
-		drawTextAtAnchor(layout, font, fontSize, secondLineAnchor, textColor, secondLineString, TextAlignment::MIDDLE);
+		drawTextAtAnchor(layout, font, fontSize, firstLineAnchor, textColor, firstLineString, Alignment::MIDDLE);
+		drawTextAtAnchor(layout, font, fontSize, secondLineAnchor, textColor, secondLineString, Alignment::MIDDLE);
 
 		if (playerSlot.getNickname() == dealerName)
 		{
@@ -343,7 +353,14 @@ void TableView::drawText(const ViewportLayout& layout, bool willShowSpectatorMod
 
 	if (potChipStack.getAmount() > 0)
 	{
-		drawTextAtAnchor(layout, font, fontSize, TableSlot::POT_TEXT_ANCHOR, TableSlot::TEXT_COLOR::IN_GAME_COLOR, std::to_string(potChipStack.getAmount()), TextAlignment::LEFT);
+		drawTextAtAnchor(layout, font, fontSize, TableSlot::POT_TEXT_ANCHOR, TableSlot::TEXT_COLOR::IN_GAME_COLOR, std::to_string(potChipStack.getAmount()), Alignment::LEFT);
+	}
+
+	if (ourCurrentHand.has_value())
+	{
+		std::array<std::string, 2> ourHandText{ { Hud::LocalHandName::FIRST_LINE, CardFormatter::getHandName(ourCurrentHand.value())}};
+		drawLabelWithBackground(layout, font, Hud::LocalHandName::TEXT_SIZE * layout.scale,
+			Hud::LocalHandName::NAME_ANCHOR, Hud::LocalHandName::TEXT_COLOR, ourHandText, Hud::LocalHandName::BACKGROUND_COLOR, Hud::LocalHandName::MINIMAL_BACKGROUND, Alignment::RIGHT);
 	}
 }
 
@@ -457,9 +474,14 @@ void TableView::removeAllHighlights()
 
 void TableView::refreshHighlight()
 {
+	ourCurrentHand.reset();
 	removeAllHighlights();
 
-	if (!showdownResult.has_value()) return;
+	if (!showdownResult.has_value())
+	{
+		highlightOurCurrentHand();
+		return;
+	}
 	if (showdownResult.value().playersHands.empty()) return;
 
 	const auto& potResult{ showdownResult.value() };
@@ -488,5 +510,57 @@ void TableView::highlightIfCommunityCardOnList(const std::vector<Card>& cardsToH
 		{
 			communityCard.setIsHighlighted(true);
 		}
+	}
+}
+
+void TableView::highlightOurCurrentHand()
+{
+	
+	bool showOurHighlights{ false };
+
+	auto it{ nickSlotMap.find(ourNickname) };
+	std::array<Card, 2> playerLogicalCards{};
+	PlayerSlot* pOurSlot{};
+
+	if (it != nickSlotMap.end())
+	{
+		pOurSlot = &playerSlots[it->second];
+
+		if (!pOurSlot->getHasFolded() && !pOurSlot->getIsOutOfGame())
+		{
+			playerLogicalCards = pOurSlot->getLogicalCards();
+
+			auto playerFirstCard{ playerLogicalCards[0] };
+			auto playerSecondCard{ playerLogicalCards[1] };
+
+			if (playerFirstCard.rank != CardRank::NONE && playerFirstCard.suit != CardSuit::NONE 
+				&& playerSecondCard.rank != CardRank::NONE && playerSecondCard.suit != CardSuit::NONE)
+			{
+				showOurHighlights = true;
+			}
+		}
+	}
+
+	if (showOurHighlights)
+	{
+		std::vector<Card> visibleCards{};
+
+		for (size_t i{}; i < playerLogicalCards.size(); ++i)
+		{
+			visibleCards.push_back(playerLogicalCards[i]);
+		}
+		for (size_t i{}; i < static_cast<size_t>(visibleCommunityCards); ++i)
+		{
+			visibleCards.push_back(communityCards[i].getCard());
+		}
+
+		auto handScore{ HandEvaluator::Evaluate(visibleCards) };
+
+		auto cardsToHighlight{ CardObjectUtils::getCardsToHighlight(handScore) };
+
+		pOurSlot->highlightIfCardOnList(cardsToHighlight);
+		highlightIfCommunityCardOnList(cardsToHighlight);
+
+		ourCurrentHand.emplace(handScore.hand);
 	}
 }
