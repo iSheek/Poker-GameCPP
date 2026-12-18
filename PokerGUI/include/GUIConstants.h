@@ -263,6 +263,10 @@ namespace GUIConstants
 		inline constexpr int TEXT_HEIGHT{ 10 };
 
 		inline constexpr int BASE_TEXT_HEIGHT{8};
+		static_assert(BASE_TEXT_HEIGHT < TEXT_HEIGHT);
+
+		// line already has built-in spacing because TEXT_HEIGHT > BASE_TEXT_HEIGHT
+		inline constexpr int LINE_SPACING{ TEXT_HEIGHT };
 
 		/**
 		* @brief Namespace with colors used for drawing text with ImGui
@@ -311,7 +315,7 @@ namespace GUIConstants
 			centerOfSlot.y += HEIGHT / 2;
 			centerOfSlot.y -= MARGIN;
 			centerOfSlot.y -= TEXT_HEIGHT / 2;
-			centerOfSlot.y -= (lineNumber - 1) * (MARGIN + TEXT_HEIGHT);
+			centerOfSlot.y -= (lineNumber - 1) * (LINE_SPACING);
 			return centerOfSlot;
 		}
 
