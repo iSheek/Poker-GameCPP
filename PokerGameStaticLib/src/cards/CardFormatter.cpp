@@ -38,16 +38,16 @@ std::string CardFormatter::getHandName(PokerHand hand)
 {
     switch (hand)
     {
-    case PokerHand::ROYAL_FLUSH:     return "Royal Flush";
-    case PokerHand::STRAIGHT_FLUSH:  return "Straight Flush";
-    case PokerHand::FOUR_OF_A_KIND:  return "Four of a Kind";
-    case PokerHand::FULL_HOUSE:      return "Full House";
-    case PokerHand::FLUSH:           return "Flush";
-    case PokerHand::STRAIGHT:        return "Straight";
-    case PokerHand::THREE_OF_A_KIND: return "Three of a Kind";
-    case PokerHand::TWO_PAIR:        return "Two Pair";
-    case PokerHand::ONE_PAIR:        return "One Pair";
-    case PokerHand::HIGH_CARD:       return "High Card";
+    case PokerHand::ROYAL_FLUSH:     return "ROYAL FLUSH";
+    case PokerHand::STRAIGHT_FLUSH:  return "STRAIGHT FLUSH";
+    case PokerHand::FOUR_OF_A_KIND:  return "FOUR OF A KIND";
+    case PokerHand::FULL_HOUSE:      return "FULL HOUSE";
+    case PokerHand::FLUSH:           return "FLUSH";
+    case PokerHand::STRAIGHT:        return "STRAIGHT";
+    case PokerHand::THREE_OF_A_KIND: return "THREE OF A KIND";
+    case PokerHand::TWO_PAIR:        return "TWO PAIR";
+    case PokerHand::ONE_PAIR:        return "ONE PAIR";
+    case PokerHand::HIGH_CARD:       return "HIGH CARD";
     default:                         return "UNKNOWN HAND";
     }
 }

@@ -11,6 +11,7 @@
 #include <array>
 #include <vector>
 #include <string>
+#include <map>
 
  /**
   * @brief Struct representing the pot value, its winners and whether there was any evaluation of hands
@@ -44,6 +45,7 @@ struct ShowdownResult
 {
 	std::vector<PotWinners> potWinners{};		///< all pots and its winners (0 is the main pot and another ones are with bigger value to get into)
 	std::vector<PlayerHand> playersHands{};		///< HandScores and names of the players that were able to be in a showdown, empty if there was no showdown
+	std::map<std::string, long> chipGains{};	///< map that connects player's nicknames to their chips gain
 };
 
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ShowdownResult, potWinners, playersHands)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ShowdownResult, potWinners, playersHands, chipGains)
