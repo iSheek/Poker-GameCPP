@@ -7,15 +7,18 @@
 
 #include "SpriteRenderer.h"
 #include "ChipStack.h"
+#include "cards/Cards.h"
 #include "CardObject.h"
 #include "Texture.h"
 #include "PublicPlayerInfo.h"
 #include "PlayerAction.h"
 
 #include <glm/glm.hpp>
+#include <algorithm>
 #include <string>
 #include <array>
 #include <optional>
+#include <vector>
 
 /**
 * @brief Class representing a slot for the player
@@ -186,5 +189,33 @@ public:
 	glm::vec2 getLabelAnchor() const
 	{
 		return GUIConstants::TableSlot::getCardsPlacementCenter(baseTablePosition);
+	}
+
+	/**
+	* @brief Method that removes highlights from all player's cards
+	*/
+	void removeHighlightsFromCards()
+	{
+		for (auto& card : playerCards )
+		{
+			card.setIsHighlighted(false);
+		}
+	}
+
+
+	/**
+	* @brief Method that highlights cards that are found in the vector of cards
+	* @param cardsToHighlight vector containing logical cards to highlight
+	*/
+	void highlightIfCardOnList(const std::vector<Card>& cardsToHighlight)
+	{
+		for (auto& playerCard : playerCards)
+		{
+			auto it{ std::find(cardsToHighlight.begin(), cardsToHighlight.end(), playerCard.getCard()) };
+			if (it != cardsToHighlight.end())
+			{
+				playerCard.setIsHighlighted(true);
+			}
+		}
 	}
 };

@@ -55,6 +55,7 @@ struct Card
 	CardSuit suit{ CardSuit::NONE };	///< enum representing card's suit
 	CardRank rank{CardRank::NONE};		///< enum representing card's rank
 
+	bool operator==(const Card& another) const = default;
 };
 
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Card, suit, rank)
