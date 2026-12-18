@@ -111,3 +111,13 @@ SpriteDrawData CardObjectUtils::buildCardDrawData(const Texture& textureAtlas, g
 		.UVrect = glm::vec4(0.0f, 0.0f, 1.0f, 1.0f)
 	};
 }
+
+std::vector<Card> CardObjectUtils::getCardsToHighlight(const HandScore& handScore)
+{
+	if (handScore.usedCardsInHand.empty()) return {};
+	if (handScore.hand == PokerHand::HIGH_CARD)
+	{
+		return { handScore.usedCardsInHand[0] };
+	}
+	return handScore.usedCardsInHand;
+}

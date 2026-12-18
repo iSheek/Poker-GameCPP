@@ -8,6 +8,9 @@
 #include "SceneObject.h"
 #include "SpriteRenderer.h"
 #include "cards/Cards.h"
+#include "hand/HandScore.h"
+
+#include <vector>
 
 namespace CardObjectUtils
 {
@@ -19,6 +22,12 @@ namespace CardObjectUtils
 	*/
 	SpriteDrawData buildCardDrawData(const Texture& textureAtlas, glm::vec2 position);
 
+	/**
+	* @brief Helper function that returns vector containing cards to highlight
+	* @param handScore HandScore object containing what cards were used in hand
+	* @return vector containing logic cards that will be highlighted
+	*/
+	std::vector<Card> getCardsToHighlight(const HandScore& handScore);
 }
 
 /**
@@ -85,5 +94,14 @@ public:
 	void setCard(const Card& card)
 	{
 		this->card = card;
+	}
+
+	/**
+	* @brief Getter of the logical card
+	* @return struct of the logical card
+	*/
+	Card getCard() const
+	{
+		return card;
 	}
 };

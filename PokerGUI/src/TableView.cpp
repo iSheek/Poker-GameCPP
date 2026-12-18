@@ -184,6 +184,8 @@ void TableView::update(const TableState& tableState, const std::vector<PublicPla
 			playerSlot.giveCardBacks();
 		}
 		isWaitingForNextDeal = false;
+		showdownResult.reset();
+		refreshHighlight();
 	}
 
 	potChipStack.setAmount(static_cast<int>(tableState.currentPot - betSum));
@@ -227,8 +229,12 @@ void TableView::showPlayersCardsForShowdown(const ShowdownResult& result)
 {
 	for (const auto& playerHand : result.playersHands)
 	{
-		playerSlots[nickSlotMap.at(playerHand.name)].setRealCards(playerHand.cards);
+		auto it{ nickSlotMap.find(playerHand.name) };
+		if(it != nickSlotMap.end()) playerSlots[it->second].setRealCards(playerHand.cards);
 	}
+
+	showdownResult.emplace(result);
+	refreshHighlight();
 }
 
 void TableView::drawText(const ViewportLayout& layout, bool willShowSpectatorMode) const
@@ -340,4 +346,52 @@ void TableView::setupPlayerSlots(const std::vector<PublicPlayerInfo>& playerInfo
 		nickSlotMap[playerInfos[i].name] = static_cast<int>(i);
 	}
 
+}
+
+void TableView::removeAllHighlights()
+{
+	for (auto& card : communityCards)
+	{
+		card.setIsHighlighted(false);
+	}
+	for (auto& playerSlot : playerSlots)
+	{
+		playerSlot.removeHighlightsFromCards();
+	}
+}
+
+void TableView::refreshHighlight()
+{
+	removeAllHighlights();
+
+	if (!showdownResult.has_value()) return;
+	if (showdownResult.value().playersHands.empty()) return;
+
+	const auto& potResult{ showdownResult.value() };
+	if (potResult.potWinners.empty()) return;
+
+	for (const auto& winnerNickname : potResult.potWinners[0].winnersNames)
+	{
+		auto itHand{ std::find_if(potResult.playersHands.begin(), potResult.playersHands.end(), [&winnerNickname](const PlayerHand& a) {return a.name == winnerNickname; }) };
+		if (itHand != potResult.playersHands.end())
+		{
+			auto cardsToHighlight{ CardObjectUtils::getCardsToHighlight(itHand->hand) };
+			auto itSlot = nickSlotMap.find(winnerNickname);
+			if(itSlot != nickSlotMap.end()) playerSlots[itSlot->second].highlightIfCardOnList(cardsToHighlight);
+			highlightIfCommunityCardOnList(cardsToHighlight);
+		}
+
+	}
+}
+
+void TableView::highlightIfCommunityCardOnList(const std::vector<Card>& cardsToHighlight)
+{
+	for (auto& communityCard : communityCards )
+	{
+		auto it{ std::find(cardsToHighlight.begin(), cardsToHighlight.end(), communityCard.getCard()) };
+		if (it != cardsToHighlight.end())
+		{
+			communityCard.setIsHighlighted(true);
+		}
+	}
 }

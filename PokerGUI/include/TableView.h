@@ -29,13 +29,11 @@ private:
 	std::vector<PlayerSlot> playerSlots{};														///< vector containing all PlayerSlots objects
 	ChipStack potChipStack;																		///< object representing a stack of chips for the pot
 	std::array<CardObject, GUIConstants::Table::COMMUNITY_CARDS_COUNT> communityCards;			///< array for community cards
-	int visibleCommunityCards{};																///< information how many community cards are visible
-																								
-	std::string ourNickname{};																	///< local player's nickname (us)
-																								
-	std::unordered_map<std::string, int> nickSlotMap{};											///< map for getting what slot does each nickname have, value is an index for playerSlots (not slot number of the table)
-																								
+	int visibleCommunityCards{};																///< information how many community cards are 
+	std::string ourNickname{};																	///< local player's nickname (us
+	std::unordered_map<std::string, int> nickSlotMap{};											///< map for getting what slot does each nickname have, value is an index for playerSlots (not slot number of the table
 	bool isWaitingForNextDeal{ true };															///< flag that tells whether we are waiting for the next deal or not, starts as true (since first event is a start of the deal)
+	std::optional<ShowdownResult> showdownResult{};												///< object containing optional results of the showdown
 
 	/**
 	* @brief Helper method that sets up players' slots
@@ -47,6 +45,22 @@ private:
 	* and distance of each player from us is (i + N - ourPosition) % N -> INDICES_FOR_N_PLAYERS[N-2] -> position from CENTERS_OF_SLOTS
 	*/
 	void setupPlayerSlots(const std::vector<PublicPlayerInfo>& playerInfos, const Texture& chipTexture, const Texture& cardTexture, const Texture& cardFrameTexture);
+
+	/**
+	* @brief Helper method that removes all possible highlights
+	*/
+	void removeAllHighlights();
+
+	/**
+	* @brief Helper method that first removes all highlights and after that puts highlights for the local player information or to show highest hand in showdown
+	*/
+	void refreshHighlight();
+
+	/**
+	* @brief Helper method that highlights community cards if found in vector of cards to highlight
+	* @param cardsToHighlight vector containing logical cards that will be highlighted
+	*/
+	void highlightIfCommunityCardOnList(const std::vector<Card>& cardsToHighlight);
 
 public:
 	/**
