@@ -7,6 +7,7 @@
 #include "CardObject.h"
 #include "GUIConstants.h"
 
+#include <algorithm>
 #include <cassert>
 
 using namespace GUIConstants::SpriteConstants;
@@ -115,9 +116,37 @@ SpriteDrawData CardObjectUtils::buildCardDrawData(const Texture& textureAtlas, g
 std::vector<Card> CardObjectUtils::getCardsToHighlight(const HandScore& handScore)
 {
 	if (handScore.usedCardsInHand.empty()) return {};
-	if (handScore.hand == PokerHand::HIGH_CARD)
+	
+	size_t cardCount{};
+
+	switch (handScore.hand)
 	{
-		return { handScore.usedCardsInHand[0] };
+	case PokerHand::HIGH_CARD:
+		cardCount = 1;
+		break;
+	case PokerHand::ONE_PAIR:
+		cardCount = 2;
+		break;
+	case PokerHand::TWO_PAIR:
+		cardCount = 4;
+		break;
+	case PokerHand::THREE_OF_A_KIND:
+		cardCount = 3;
+		break;
+	case PokerHand::FOUR_OF_A_KIND:
+		cardCount = 4;
+		break;
+	case PokerHand::STRAIGHT:
+	case PokerHand::FLUSH:
+	case PokerHand::FULL_HOUSE:
+	case PokerHand::STRAIGHT_FLUSH:
+	case PokerHand::ROYAL_FLUSH:
+		cardCount = 5;
+		break;
 	}
-	return handScore.usedCardsInHand;
+
+	cardCount = std::min(cardCount, handScore.usedCardsInHand.size());
+
+
+	return std::vector<Card>(handScore.usedCardsInHand.begin(), std::next(handScore.usedCardsInHand.begin(), cardCount));
 }

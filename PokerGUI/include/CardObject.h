@@ -23,7 +23,7 @@ namespace CardObjectUtils
 	SpriteDrawData buildCardDrawData(const Texture& textureAtlas, glm::vec2 position);
 
 	/**
-	* @brief Helper function that returns vector containing cards to highlight
+	* @brief Helper function that returns vector containing cards to highlight (only cards that are used in hand, kickers are excluded)
 	* @param handScore HandScore object containing what cards were used in hand
 	* @return vector containing logic cards that will be highlighted
 	*/
