@@ -446,7 +446,7 @@ void TableView::drawShowdownResult(const ViewportLayout& layout) const
 		secondLine += CardFormatter::getHandName(winningHand.value());
 	}
 	
-	drawLabelWithBackground(layout, ImGui::GetFont(), Hud::SCORE_TEXT_SIZE*layout.scale, Hud::MIDDLE_HUD_POINT, Hud::SCORE_TEXT_COLOR, 
+	drawLabelWithBackground(layout, ImGui::GetFont(), static_cast<float>(Hud::SCORE_TEXT_SIZE*layout.scale), Hud::MIDDLE_HUD_POINT, Hud::SCORE_TEXT_COLOR, 
 		{ {firstLine, secondLine} }, Hud::SCORE_BACKGROUND_COLOR, Hud::HUD_SIZE);
 
 }
