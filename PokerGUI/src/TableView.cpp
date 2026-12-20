@@ -256,6 +256,21 @@ void TableView::appendSprites(std::vector<SpriteDrawData>& allSpritesData) const
 
 void TableView::showPlayersCardsForShowdown(const ShowdownResult& result)
 {
+	int sumPot{0};
+
+	for (const auto& winners : result.potWinners )
+	{
+		sumPot += static_cast<int>(winners.potAmount);
+	}
+	if (!result.potWinners.empty())
+	{
+		potChipStack.setAmount(sumPot);
+		for (auto& playerSlot : playerSlots)
+		{
+			playerSlot.clearBet();
+		}
+	}
+
 	for (const auto& playerHand : result.playersHands)
 	{
 		auto it{ nickSlotMap.find(playerHand.name) };
