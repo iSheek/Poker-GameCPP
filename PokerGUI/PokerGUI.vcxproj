@@ -191,6 +191,7 @@ xcopy /E /I /Y "$(ProjectDir)data" "$(OutDir)data"</Command>
     <ClInclude Include="include\AppWindow.h" />
     <ClInclude Include="include\CardObject.h" />
     <ClInclude Include="include\ChipStack.h" />
+    <ClInclude Include="include\ImGuiUtils.h" />
     <ClInclude Include="include\PauseMenu.h" />
     <ClInclude Include="include\EventQueue.h" />
     <ClInclude Include="include\Framebuffer.h" />
