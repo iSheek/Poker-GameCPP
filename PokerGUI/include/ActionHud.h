@@ -42,8 +42,9 @@ private:
 	* @brief Helper method that draws options and slider when hud is in SET_RAISE mode
 	* @param actionRequest optional of the event for the ActionRequest
 	* @param options possible options for the player (used for getting minimum and maximum raise)
+	* @param layout layout used for getting real dimensions of the window
 	*/
-	void drawSetRaise(std::optional<ActionRequestEvent>& actionRequest, const BettingRules::AvailableOptions& options);
+	void drawSetRaise(std::optional<ActionRequestEvent>& actionRequest, const BettingRules::AvailableOptions& options, const ViewportLayout& layout);
 
 	/**
 	* @brief Helper method that sets action promise's value and resets optional of the action's request

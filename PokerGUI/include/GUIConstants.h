@@ -422,11 +422,39 @@ namespace GUIConstants
 		inline constexpr Cstr BACK_BUTTON_TEXT{ "BACK" };
 		inline constexpr Cstr OK_BUTTON_TEXT{ "OK" };
 
-		inline constexpr float SLIDER_WIDTH_PERCENT{ 0.45f };
-		inline constexpr float INPUT_WIDTH_PERCENT{ 0.25f };
-		static_assert(SLIDER_WIDTH_PERCENT > 0.0f);
-		static_assert(INPUT_WIDTH_PERCENT > 0.0f);
-		static_assert((SLIDER_WIDTH_PERCENT + INPUT_WIDTH_PERCENT) < 1.0f);
+		inline constexpr ImU32 OK_BUTTON_NORMAL_COLOR{ IM_COL32(40, 110, 60, 255) };
+		inline constexpr ImU32 OK_BUTTON_HOVERED_COLOR{ IM_COL32(55, 140, 75, 255) };
+		inline constexpr ImU32 OK_BUTTON_CLICKED_COLOR{ IM_COL32(30, 90, 50, 255) };
+
+		inline constexpr ImU32 BACK_BUTTON_NORMAL_COLOR{ IM_COL32(70, 70, 75, 255) };
+		inline constexpr ImU32 BACK_BUTTON_HOVERED_COLOR{ IM_COL32(90, 90, 95, 255) };
+		inline constexpr ImU32 BACK_BUTTON_CLICKED_COLOR{ IM_COL32(55, 55, 60, 255) };
+
+
+		inline constexpr float SLIDER_WIDTH_PERCENT{ 0.60f };
+		static_assert(SLIDER_WIDTH_PERCENT > 0.0f && SLIDER_WIDTH_PERCENT < 1.0f);
+
+		inline constexpr float SLIDER_HEIGHT_PADDING{3.0f};
+
+		inline constexpr Cstr RAISE_TO_TEXT{"RAISE TO: "};
+		inline constexpr int MAX_CHIPS_IN_GAME{ MAX_PLAYERS * MAX_STARTING_CHIPS };
+
+		inline std::string getLongestPossibleRaiseToString() 
+		{ 
+			std::string toReturn{RAISE_TO_TEXT}; 
+			toReturn += std::to_string(MAX_CHIPS_IN_GAME);
+			return toReturn;
+		}
+
+		inline constexpr float RAISE_BUTTONS_GAP{ 12.0f };
+		inline constexpr float RAISE_GRID_WIDTH_PERCENT{ 0.65f };
+		static_assert(RAISE_GRID_WIDTH_PERCENT < 1.0f && RAISE_GRID_WIDTH_PERCENT > 0.0f);
+
+		inline constexpr float RAISE_SLIDER_FONT_MULTIPLIER{ 1.25f };
+		static_assert(RAISE_SLIDER_FONT_MULTIPLIER > 0.0f);
+
+		inline constexpr float RAISE_BUTTONS_FONT_MULTIPLIER{1.5f};
+		static_assert(RAISE_BUTTONS_FONT_MULTIPLIER > 0.0f);
 
 		inline constexpr glm::vec2 MIDDLE_HUD_POINT{static_cast<float>((HUD_LEFT_EDGE + HUD_RIGHT_EDGE)/2.0f), static_cast<float>((HUD_TOP_EDGE+HUD_BOTTOM_EDGE)/2.0f)};
 		inline constexpr glm::vec2 HUD_SIZE{HUD_RIGHT_EDGE - HUD_LEFT_EDGE, HUD_TOP_EDGE - HUD_BOTTOM_EDGE};
