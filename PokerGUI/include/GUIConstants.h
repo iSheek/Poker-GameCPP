@@ -422,6 +422,10 @@ namespace GUIConstants
 		inline constexpr Cstr BACK_BUTTON_TEXT{ "BACK" };
 		inline constexpr Cstr OK_BUTTON_TEXT{ "OK" };
 
+		inline constexpr float ACTION_BUTTONS_FONT_MULTIPLIER{ 2.0f };
+
+		inline constexpr int MAX_ACTION_BUTTONS{ 3 };
+
 		inline constexpr ImU32 OK_BUTTON_NORMAL_COLOR{ IM_COL32(40, 110, 60, 255) };
 		inline constexpr ImU32 OK_BUTTON_HOVERED_COLOR{ IM_COL32(55, 140, 75, 255) };
 		inline constexpr ImU32 OK_BUTTON_CLICKED_COLOR{ IM_COL32(30, 90, 50, 255) };
