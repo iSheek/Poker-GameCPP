@@ -33,6 +33,7 @@ namespace GUIConstants
 
 	inline constexpr size_t ADDRESS_BUFFER_SIZE{ 128 };
 
+	inline constexpr float UI_TEXT_SIZE{ 8 };	// size in virtual size used for ImGui text
 
 	/**
 	* @brief shader names for ResourceManager

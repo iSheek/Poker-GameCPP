@@ -475,16 +475,19 @@ void Application::startRenderLoop()
 
         glfwPollEvents();
 
+        int display_w, display_h;
+        glfwGetFramebufferSize(appWindow.getWindowPtr(), &display_w, &display_h);
+        auto layoutInfo{ customFramebuffer.computeViewportLayout(display_w, display_h) };
+
+        ImGuiStyle& style = ImGui::GetStyle();
+        style.FontScaleMain = UI_TEXT_SIZE * layoutInfo.scale / style.FontSizeBase;
+
         imGuiLayer.startImGuiNewFrames();
 
         // input
         // -----
         processInput();
         
-        int display_w, display_h;
-        glfwGetFramebufferSize(appWindow.getWindowPtr(), &display_w, &display_h);
-        auto layoutInfo{ customFramebuffer.computeViewportLayout(display_w, display_h) };
-
 
         switch (currentScreen)
         {
