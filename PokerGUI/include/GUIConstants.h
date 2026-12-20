@@ -460,6 +460,17 @@ namespace GUIConstants
 			
 
 		}
+
+		namespace MoveTimer
+		{
+			inline constexpr float TEXT_SIZE{ 16.0f };
+			inline constexpr Cstr PREFIX_TEXT{ "TIME: " };
+			inline constexpr ImU32 NORMAL_COLOR{ SCORE_TEXT_COLOR };
+			inline constexpr ImU32 WARNING_COLOR{ IM_COL32(230,70,70,255) };
+			inline constexpr double WARNING_SECONDS{ 5.0 };
+
+			inline constexpr glm::vec2 ANCHOR{ VirtualResolution::right - SCREEN_EDGE_MARGIN, VirtualResolution::up - SCREEN_EDGE_MARGIN - (TEXT_SIZE / 2) };
+		}
 	}
 
 	namespace EndGameOverlay
