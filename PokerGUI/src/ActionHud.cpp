@@ -50,9 +50,19 @@ namespace
 
 void ActionHud::drawChooseAction(std::optional<ActionRequestEvent>& actionRequest, const BettingRules::AvailableOptions& options)
 {
+    if (options.actions.empty()) return;
+    ImVec2 size{ ImGui::GetContentRegionAvail() };
+    int n{ MAX_ACTION_BUTTONS };
+    assert(static_cast<int>(options.actions.size()) <= n);
+
+    float width{ (size.x - ((n - 1) * ImGui::GetStyle().ItemSpacing.x)) / n };
+
+    ImVec2 buttonSize{ width, size.y };
+
+    ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * ACTION_BUTTONS_FONT_MULTIPLIER);
     for (const auto& action : options.actions)
     {
-        if (ImGui::Button(ActionFormatter::getStringFromAction(action).c_str()))
+        if (ImGui::Button(ActionFormatter::getStringFromAction(action).c_str(), buttonSize))
         {
             PlayerAction playerAction{};
             switch (action)
@@ -76,6 +86,7 @@ void ActionHud::drawChooseAction(std::optional<ActionRequestEvent>& actionReques
         }
         ImGui::SameLine();
     }
+    ImGui::PopFont();
 }
 
 void ActionHud::drawSetRaise(std::optional<ActionRequestEvent>& actionRequest, const BettingRules::AvailableOptions& options, const ViewportLayout& layout)
