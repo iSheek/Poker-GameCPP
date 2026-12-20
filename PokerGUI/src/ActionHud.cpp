@@ -78,7 +78,7 @@ void ActionHud::drawChooseAction(std::optional<ActionRequestEvent>& actionReques
     }
 }
 
-void ActionHud::drawSetRaise(std::optional<ActionRequestEvent>& actionRequest, const BettingRules::AvailableOptions& options)
+void ActionHud::drawSetRaise(std::optional<ActionRequestEvent>& actionRequest, const BettingRules::AvailableOptions& options, const ViewportLayout& layout)
 {
     int step{ actionRequest.value().tableState.lastFullRaiseAmount };
     int minPutIn{ options.minRaiseTo - actionRequest.value().playerState.currentBet };
@@ -86,60 +86,98 @@ void ActionHud::drawSetRaise(std::optional<ActionRequestEvent>& actionRequest, c
 
     auto hudWidth{ ImGui::GetContentRegionAvail().x };
 
+    ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * RAISE_SLIDER_FONT_MULTIPLIER);
+    float textWidth{ ImGui::CalcTextSize(getLongestPossibleRaiseToString().c_str()).x };
+    float restWidth{ hudWidth - textWidth - (2*ImGui::GetStyle().ItemSpacing.x)};
+    assert(restWidth > 0.0f);
+    restWidth = std::max(restWidth, 1.0f);
 
-    ImGui::SetNextItemWidth(SLIDER_WIDTH_PERCENT * hudWidth);
-    ImGui::SliderInt("##PUT IN:", &putInValue, minPutIn, maxPutIn);
+    float sliderWidth{ SLIDER_WIDTH_PERCENT * restWidth };
+    float inputWidth{ restWidth - sliderWidth };
+
+    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2{ ImGui::GetStyle().FramePadding.x, SLIDER_HEIGHT_PADDING * layout.scale });
+    ImGui::SetNextItemWidth(sliderWidth);
+    ImGui::SliderInt("##PUT IN:", &putInValue, minPutIn, maxPutIn, "", ImGuiSliderFlags_NoInput);
     if (ImGui::IsItemHovered())
     {
         putInValue += static_cast<int>(std::round(ImGui::GetIO().MouseWheel) * step);
     }
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(INPUT_WIDTH_PERCENT * hudWidth);
+    ImGui::SetNextItemWidth(inputWidth);
     ImGui::InputInt("##PutIn", &putInValue, step);
 
     ImGui::SameLine();
-    std::string text{ "RAISE TO: " };
+    std::string text{ RAISE_TO_TEXT };
     text += (std::to_string(putInValue + actionRequest.value().playerState.currentBet));
     ImGui::TextUnformatted(text.c_str());
+    ImGui::PopFont();
+    ImGui::PopStyleVar();
+
+    ImVec2 availableSize{ ImGui::GetContentRegionAvail() };
+    float gap{ RAISE_BUTTONS_GAP * layout.scale};
+
+    float gridWidth{ (availableSize.x - gap) * RAISE_GRID_WIDTH_PERCENT };
+    float rightColumnWidth{ availableSize.x - gap - gridWidth };
+
+    float buttonWidthInGrid{ (gridWidth - ImGui::GetStyle().ItemSpacing.x) / 2 };
+    float buttonHeight{ (availableSize.y - ImGui::GetStyle().ItemSpacing.y) / 2 };
+
+    ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * RAISE_BUTTONS_FONT_MULTIPLIER);
 
     int currentPot{ static_cast<int>(actionRequest.value().tableState.currentPot) };
 
     // amount needed to be even with the highest bet (explicitly without using amountToCall for readability)
     int toEvenBet{actionRequest.value().tableState.currentHighestBet - actionRequest.value().playerState.currentBet};
 
-    if (ImGui::Button(MIN_BUTTON_TEXT))
+    ImVec2 buttonSize{ buttonWidthInGrid, buttonHeight };
+
+    ImGui::BeginGroup();
+    if (ImGui::Button(MIN_BUTTON_TEXT, buttonSize))
     {
         putInValue = minPutIn;
     }
     ImGui::SameLine();
-    if (ImGui::Button(HALF_BUTTON_TEXT))
+    if (ImGui::Button(HALF_BUTTON_TEXT, buttonSize))
     {
         // first you even out and after that you increase half of the pot value
         putInValue = toEvenBet + static_cast<int>((currentPot+toEvenBet)/2);
     }
-    ImGui::SameLine();
-    if (ImGui::Button(POT_BUTTON_TEXT))
+    if (ImGui::Button(POT_BUTTON_TEXT, buttonSize))
     {
         // pot-size raise, first you even out and after that you increase another whole pot value, for example blinds 10/20 without raises -> raise to 70 (30 + 20 + 20) 
         // (currentPot contains all current bets)
         putInValue = currentPot + 2 * toEvenBet;
     }
     ImGui::SameLine();
-    if (ImGui::Button(ALL_BUTTON_TEXT))
+    if (ImGui::Button(ALL_BUTTON_TEXT, buttonSize))
     {
         putInValue = maxPutIn;
     }
-    ImGui::SameLine();
-    if (ImGui::Button(BACK_BUTTON_TEXT))
+    ImGui::EndGroup();
+
+    ImGui::SameLine(0, gap);
+
+    ImVec2 backAndOkaySize{ rightColumnWidth, buttonSize.y };
+
+    ImGui::BeginGroup();
+
+    ImGui::PushStyleColor(ImGuiCol_Button, BACK_BUTTON_NORMAL_COLOR);
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, BACK_BUTTON_HOVERED_COLOR);
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, BACK_BUTTON_CLICKED_COLOR);
+    if (ImGui::Button(BACK_BUTTON_TEXT, backAndOkaySize))
     {
         putInValue = 0;
         hudMode = HudMode::CHOOSE_ACTION;
     }
+    ImGui::PopStyleColor(3);
 
     // clamp before ok so it will clamp before sending the value and after everything so it will take care of every way during inputting the value
     putInValue = std::clamp(putInValue, minPutIn, maxPutIn);
-    ImGui::SameLine();
-    if (ImGui::Button(OK_BUTTON_TEXT))
+
+    ImGui::PushStyleColor(ImGuiCol_Button, OK_BUTTON_NORMAL_COLOR);
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, OK_BUTTON_HOVERED_COLOR);
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, OK_BUTTON_CLICKED_COLOR);
+    if (ImGui::Button(OK_BUTTON_TEXT, backAndOkaySize))
     {
         PlayerAction playerAction
         {
@@ -148,7 +186,10 @@ void ActionHud::drawSetRaise(std::optional<ActionRequestEvent>& actionRequest, c
         };
         sendAction(actionRequest, playerAction);
     }
+    ImGui::PopStyleColor(3);
+    ImGui::EndGroup();
 
+    ImGui::PopFont();
 }
 
 void ActionHud::sendAction(std::optional<ActionRequestEvent>& actionRequest, const PlayerAction& playerAction)
@@ -188,7 +229,7 @@ void ActionHud::draw(const ViewportLayout& layout, std::optional<ActionRequestEv
             drawChooseAction(actionRequest, options);
             break;
         case HudMode::SET_RAISE:
-            drawSetRaise(actionRequest, options);
+            drawSetRaise(actionRequest, options, layout);
             break;
         default:
             assert(false);
