@@ -30,12 +30,10 @@ MenuResult MainMenu::drawMain()
 		errorMessage.clear();
 		currentTab = MenuTab::CHOOSE_MULTIPLAYER;
 	}
-	ImGui::BeginDisabled();
 	if (ImGui::Button(Menu::SETTINGS_BUTTON_TEXT, buttonSize))
 	{
 		currentTab = MenuTab::SETTINGS;
 	}
-	ImGui::EndDisabled();
 	if (ImGui::Button(Menu::EXIT_BUTTON_TEXT, buttonSize))
 	{
 		return MenuResult{ .action = MenuResult::Action::EXIT };
@@ -217,12 +215,62 @@ MenuResult MainMenu::drawJoin()
 	return MenuResult();
 }
 
-MenuResult MainMenu::drawSettings()
+MenuResult MainMenu::drawSettings(bool isFullscreen)
 {
-	return MenuResult();
+	MenuResult returnResult{};
+
+	if (ImGui::Checkbox(Menu::FULLSCREEN_CHECKBOX_TEXT, &isFullscreen))
+	{
+		returnResult.action = MenuResult::Action::TOGGLE_FULLSCREEN;
+	}
+
+	float arrowSide{ ImGui::GetFrameHeight() }; // a square so height == width
+	ImVec2 middleSize{ImGui::GetContentRegionAvail().x-(2*arrowSide) - (2*ImGui::GetStyle().ItemSpacing.x), arrowSide};
+
+	ImGui::BeginDisabled(isFullscreen);
+	ImGui::BeginDisabled(chosenResolutionMultiplier <= 1);
+	if (ImGui::ArrowButton("##resLeft", ImGuiDir_Left))
+	{
+		chosenResolutionMultiplier -= 1;
+	}
+	ImGui::EndDisabled();
+	ImGui::SameLine();
+
+	std::string middleLabel{ std::to_string(chosenResolutionMultiplier * VirtualResolution::WIDTH) + "x" + std::to_string(chosenResolutionMultiplier * VirtualResolution::HEIGHT) + "##resolution"};
+
+	ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImGui::GetStyleColorVec4(ImGuiCol_Button));
+	ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImGui::GetStyleColorVec4(ImGuiCol_Button));
+	ImGui::Button(middleLabel.c_str(), middleSize);
+	ImGui::PopStyleColor(2);
+
+	ImGui::SameLine();
+	ImGui::BeginDisabled(chosenResolutionMultiplier >= MAX_RESOLUTION_MULTIPLIER);
+	if (ImGui::ArrowButton("##resRight", ImGuiDir_Right))
+	{
+		chosenResolutionMultiplier += 1;
+	}
+	ImGui::EndDisabled();
+	
+	ImVec2 buttonSize{ ImGuiUtils::getButtonSizeForNButtons(2)};
+
+	if (ImGui::Button(Menu::APPLY_LABEL, buttonSize))
+	{
+		returnResult.action = MenuResult::Action::SET_RESOLUTION;
+		returnResult.resolutionMultiplier = chosenResolutionMultiplier;
+	}
+
+	ImGui::EndDisabled();
+	ImGui::SameLine();
+	if (ImGui::Button(Menu::BACK_LABEL, buttonSize))
+	{
+		errorMessage.clear();
+		currentTab = MenuTab::MAIN;
+	}
+
+	return returnResult;
 }
 
-MenuResult MainMenu::draw(const ViewportLayout& layout)
+MenuResult MainMenu::draw(const ViewportLayout& layout, bool isFullscreen)
 {
 	MenuResult result{};
 
@@ -250,7 +298,7 @@ MenuResult MainMenu::draw(const ViewportLayout& layout)
 		result = drawJoin();
 		break;
 	case MainMenu::MenuTab::SETTINGS:
-		result = drawSettings();
+		result = drawSettings(isFullscreen);
 		break;
 	default:
 		assert(false);

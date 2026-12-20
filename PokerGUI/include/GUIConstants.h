@@ -103,8 +103,11 @@ namespace GUIConstants
 		inline constexpr Cstr START_LABEL{ "START" };
 		inline constexpr Cstr BACK_LABEL{ "BACK" };
 
+		inline constexpr Cstr APPLY_LABEL{ "APPLY" };
 
 		inline constexpr Cstr EMPTY_ADDRESS_MESSAGE{ "ERROR ADDRESS FIELD IS EMPTY" };
+
+		inline constexpr Cstr FULLSCREEN_CHECKBOX_TEXT{ "FULLSCREEN" };
 	}
 
 	/**
@@ -138,6 +141,14 @@ namespace GUIConstants
 		inline constexpr unsigned int SCR_HEIGHT = 720;
 		inline constexpr Cstr WINDOW_NAME = "PokerGame";
 	}
+
+	inline constexpr int MAX_RESOLUTION_MULTIPLIER{ 3 };
+	static_assert((MAX_RESOLUTION_MULTIPLIER * VirtualResolution::WIDTH) == 1920);
+	static_assert((MAX_RESOLUTION_MULTIPLIER * VirtualResolution::HEIGHT) == 1080);
+
+	inline constexpr int DEFAULT_RESOLUTION_MULTIPLIER{ WindowSettings::SCR_WIDTH / VirtualResolution::WIDTH };
+	static_assert(DEFAULT_RESOLUTION_MULTIPLIER >= 1 && DEFAULT_RESOLUTION_MULTIPLIER <= MAX_RESOLUTION_MULTIPLIER);
+	static_assert(WindowSettings::SCR_WIDTH % VirtualResolution::WIDTH == 0);
 
 	namespace SpriteConstants
 	{

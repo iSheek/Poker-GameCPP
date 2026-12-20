@@ -244,7 +244,7 @@ void Application::receiveEvent()
 
 void Application::renderMenu(const ViewportLayout& layoutInfo)
 {
-    MenuResult menuResult{ mainMenu.draw(layoutInfo) };
+    MenuResult menuResult{ mainMenu.draw(layoutInfo, appWindow.getIsFullScreen()) };
     switch (menuResult.action)
     {
     case MenuResult::Action::EXIT:
@@ -254,6 +254,13 @@ void Application::renderMenu(const ViewportLayout& layoutInfo)
         lastGameSettings = menuResult.settings;
         startGame(lastGameSettings);
         currentScreen = Screen::GAME;
+        break;
+    case MenuResult::Action::SET_RESOLUTION:
+        assert(menuResult.resolutionMultiplier > 0 && menuResult.resolutionMultiplier <= MAX_RESOLUTION_MULTIPLIER);
+        appWindow.setWindowSize(menuResult.resolutionMultiplier * VirtualResolution::WIDTH, menuResult.resolutionMultiplier * VirtualResolution::HEIGHT);
+        break;
+    case MenuResult::Action::TOGGLE_FULLSCREEN:
+        appWindow.switchScreenMode();
         break;
     case MenuResult::Action::NONE:
         break;

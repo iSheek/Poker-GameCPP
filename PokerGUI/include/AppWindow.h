@@ -97,11 +97,19 @@ public:
     }
 
     /**
+    * @brief Method that returns true if window is fullscreen
+    */
+    bool getIsFullScreen() const
+    {
+        return glfwGetWindowMonitor(window) != nullptr;
+    }
+
+    /**
     * @brief Method that changes from windowed mode to fullscreen or from fullscreen to windowed mode
     */
     void switchScreenMode()
     {
-        if (glfwGetWindowMonitor(window))
+        if (getIsFullScreen())
         {
             goWindowed();
         }
@@ -110,4 +118,12 @@ public:
             setFullscreen();
         }
     }
+
+    /**
+    * @brief Method that sets window size to desired width and height
+    * @param width new width of the window
+    * @param height new height of the window
+    */
+    void setWindowSize(int width, int height);
+
 };

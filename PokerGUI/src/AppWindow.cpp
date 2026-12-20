@@ -72,3 +72,13 @@ void AppWindow::goWindowed()
 {
     glfwSetWindowMonitor(window, nullptr, xyWindowPos.x, xyWindowPos.y, windowSize.x, windowSize.y, 0);
 }
+
+void AppWindow::setWindowSize(int width, int height)
+{
+    if (getIsFullScreen())
+    {
+        goWindowed();
+    }
+    glfwSetWindowSize(window, width, height);
+    windowSize = { width, height };
+}
