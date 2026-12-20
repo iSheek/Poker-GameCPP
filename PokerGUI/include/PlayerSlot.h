@@ -236,4 +236,12 @@ public:
 	{
 		return { {playerCards[0].getCard(), playerCards[1].getCard()}};
 	}
+
+	/**
+	* @brief Method that clears player's bet stack
+	*/
+	void clearBet()
+	{
+		playerBetStack.setAmount(0);
+	}
 };
