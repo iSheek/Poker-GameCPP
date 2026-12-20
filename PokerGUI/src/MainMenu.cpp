@@ -7,6 +7,7 @@
 #include "GUIConstants.h"
 #include "Framebuffer.h"
 #include "NickUtils.h"
+#include "ImGuiUtils.h"
 #include <imgui.h>
 #include <glm/glm.hpp>
 #include <cassert>
@@ -49,7 +50,7 @@ MenuResult MainMenu::drawSingleplayer()
 	ImGui::InputInt(Menu::STARTING_CHIPS_LABEL, &chosenStartingChips, 100, 1000);
 	chosenStartingChips = std::clamp(chosenStartingChips, MIN_STARTING_CHIPS, MAX_STARTING_CHIPS);
 
-	ImVec2 buttonSize{ ImGui::GetContentRegionAvail().x/2, 0 };
+	ImVec2 buttonSize{ ImGuiUtils::getButtonSizeForNButtons(2) };
 
 	if (!errorMessage.empty())
 	{
@@ -91,7 +92,7 @@ MenuResult MainMenu::drawSingleplayer()
 
 MenuResult MainMenu::drawChooseMultiplayer()
 {
-	ImVec2 buttonSize{ ImGui::GetContentRegionAvail().x / 2, 0 };
+	ImVec2 buttonSize{ ImGuiUtils::getButtonSizeForNButtons(2) };
 
 	if (ImGui::Button(Menu::JOIN_BUTTON_TEXT, buttonSize))
 	{
@@ -121,7 +122,7 @@ MenuResult MainMenu::drawHost()
 	
 	chosenPort = std::clamp(chosenPort, MIN_PORT, MAX_PORT);
 
-	ImVec2 buttonSize{ ImGui::GetContentRegionAvail().x / 2, 0 };
+	ImVec2 buttonSize{ ImGuiUtils::getButtonSizeForNButtons(2) };
 
 	if (!errorMessage.empty())
 	{
@@ -170,7 +171,7 @@ MenuResult MainMenu::drawJoin()
 
 	chosenPort = std::clamp(chosenPort, MIN_PORT, MAX_PORT);
 
-	ImVec2 buttonSize{ ImGui::GetContentRegionAvail().x / 2, 0 };
+	ImVec2 buttonSize{ ImGuiUtils::getButtonSizeForNButtons(2) };
 
 	if (!errorMessage.empty())
 	{

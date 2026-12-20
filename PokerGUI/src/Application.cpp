@@ -16,6 +16,7 @@
 #include "GUIPlayerChannel.h"
 #include "GameApplication.h"
 #include "PlayerSlot.h"
+#include "ImGuiUtils.h"
 #include <concepts>
 #include <iostream>
 #include <string>
@@ -361,7 +362,7 @@ void Application::drawEndGameOptions(const ViewportLayout& layoutInfo)
     ImGui::Begin("##ENDGAMEOPTIONS", nullptr,
         ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
 
-    ImVec2 buttonSize{ ImGui::GetContentRegionAvail().x / 2, 0 };
+    ImVec2 buttonSize{ ImGuiUtils::getButtonSizeForNButtons(2) };
 
     switch (gameEndStatus.value())
     {
@@ -439,7 +440,7 @@ void Application::drawWaitingForPlayers(const ViewportLayout& layoutInfo)
 
     ImGui::TextUnformatted(WaitingForPlayersOverlay::WAITING_FOR_PLAYERS_TEXT);
 
-    ImVec2 buttonSize{ ImGui::GetContentRegionAvail().x / 2, 0 };
+    ImVec2 buttonSize{ ImGuiUtils::getButtonSizeForNButtons(2) };
 
     if (ImGui::Button(WaitingForPlayersOverlay::CANCEL_BUTTON_TEXT, buttonSize))
     {
