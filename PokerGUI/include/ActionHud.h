@@ -28,6 +28,8 @@ private:
 
 	HudMode hudMode{HudMode::CHOOSE_ACTION};			///< which hud mode should be displayed
 	int putInValue{};									///< value shown when drawn hud is for setting raise, it means how much we add, the library receives how much we added + our current bet
+	std::optional<double> remainingTime{};				///< remaining time left to make move (if in multiplayer)
+	bool hasTimeLimit{ false };							///< flag that indicates if there will be time limit
 
 	/**
 	* @brief Helper method that draws options when hud is in CHOOSE_ACTION mode
@@ -42,6 +44,13 @@ private:
 	* @param options possible options for the player (used for getting minimum and maximum raise)
 	*/
 	void drawSetRaise(std::optional<ActionRequestEvent>& actionRequest, const BettingRules::AvailableOptions& options);
+
+	/**
+	* @brief Helper method that sets action promise's value and resets optional of the action's request
+	* @param actionRequest optional of the event for the ActionRequest
+	* @param playerAction action that will be put into promise
+	*/
+	void sendAction(std::optional<ActionRequestEvent>& actionRequest, const PlayerAction& playerAction);
 public:
 	ActionHud() = default;
 
@@ -58,4 +67,23 @@ public:
 	* @param actionRequest optional of the event for ActionRequest
 	*/
 	void draw(const ViewportLayout& layout, std::optional<ActionRequestEvent>& actionRequest);
+
+	/**
+	* @brief Method that updates the remaining time and if there is no remaining time sends check (if possible) or fold
+	* @param deltaTime delta of time
+	* @param actionRequest optional of the event for ActionRequest
+	*/
+	void update(double deltaTime, std::optional<ActionRequestEvent>& actionRequest);
+
+	void drawTimer(const ViewportLayout& layout);
+
+	/**
+	* @brief Setter of the hasTimeLimit flag
+	* @param hasLimit true if there is a time limit for the move
+	*/
+	void setHasTimeLimit(bool hasLimit)
+	{
+		hasTimeLimit = hasLimit;
+		remainingTime.reset();
+	}
 };

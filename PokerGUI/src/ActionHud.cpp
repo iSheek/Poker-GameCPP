@@ -5,6 +5,7 @@
 #include "Framebuffer.h"
 #include "BettingRules.h"
 #include "GUIConstants.h"
+#include "LibConstants.h"
 #include "ActionFormatter.h"
 #include "PlayerAction.h"
 
@@ -12,6 +13,7 @@
 #include <glm/glm.hpp>
 #include <imgui.h>
 
+#include <cfloat>
 #include <cassert>
 #include <cmath>
 #include <algorithm>
@@ -20,6 +22,31 @@
 
 
 using namespace GUIConstants::Hud;
+
+namespace
+{
+    /**
+    * @brief Helper function used for drawing timer at the anchor, inside text will be aligned to the right
+    * @param layout viewport layout for computing for the window's dimensions
+    * @param font pointer at the imgui's font
+    * @param fontSize size of the font
+    * @param textAnchor location of the text anchor
+    * @param textColor color of the text
+    * @param text text to be drawn
+    */
+    void drawTimerAtAnchor(const ViewportLayout& layout, ImFont* font, float fontSize, glm::vec2 textAnchor, ImU32 textColor, const std::string& text)
+    {
+        ImVec2 lineSize{ font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, text.c_str()) };
+        glm::vec2 linePos{ layout.getImGuiPosition(textAnchor) };
+        linePos.x -= lineSize.x;
+        linePos.y -= lineSize.y / 2;
+
+        ImVec2 imGuiPos{ linePos.x, linePos.y };
+
+        ImGui::GetForegroundDrawList()->AddText(font, fontSize, imGuiPos, textColor, text.c_str());
+    }
+}
+
 
 void ActionHud::drawChooseAction(std::optional<ActionRequestEvent>& actionRequest, const BettingRules::AvailableOptions& options)
 {
@@ -35,8 +62,7 @@ void ActionHud::drawChooseAction(std::optional<ActionRequestEvent>& actionReques
             case ActionType::FOLD:
                 playerAction.actionType = action;
                 playerAction.amount = 0;
-                actionRequest.value().actionPromise.set_value(playerAction);
-                actionRequest.reset();
+                sendAction(actionRequest, playerAction);
                 break;
             case ActionType::RAISE:
                 hudMode = HudMode::SET_RAISE;
@@ -120,14 +146,24 @@ void ActionHud::drawSetRaise(std::optional<ActionRequestEvent>& actionRequest, c
             .actionType = ActionType::RAISE,
             .amount = putInValue + actionRequest.value().playerState.currentBet
         };
-        actionRequest.value().actionPromise.set_value(playerAction);
-        actionRequest.reset();
+        sendAction(actionRequest, playerAction);
     }
 
 }
 
+void ActionHud::sendAction(std::optional<ActionRequestEvent>& actionRequest, const PlayerAction& playerAction)
+{
+    actionRequest.value().actionPromise.set_value(playerAction);
+    actionRequest.reset();
+    remainingTime.reset();
+}
+
 void ActionHud::newActionRequest(const ActionRequestEvent& actionRequest)
 {
+    if (hasTimeLimit)
+    {
+        remainingTime.emplace(LibConstants::MOVE_TIMER_SECONDS);
+    }
     putInValue = BettingRules::getPossibleOptions(actionRequest.tableState, actionRequest.playerState).minRaiseTo - actionRequest.playerState.currentBet;
     hudMode = HudMode::CHOOSE_ACTION;
 }
@@ -160,5 +196,44 @@ void ActionHud::draw(const ViewportLayout& layout, std::optional<ActionRequestEv
         }
 
     ImGui::End();
+
+}
+
+void ActionHud::update(double deltaTime, std::optional<ActionRequestEvent>& actionRequest)
+{
+    if (!remainingTime.has_value() || !actionRequest.has_value()) return;
+
+    remainingTime.value() -= deltaTime;
+
+    if (remainingTime.value() <= 0)
+    {
+        auto options{ BettingRules::getPossibleOptions(actionRequest.value().tableState, actionRequest.value().playerState) };
+
+        PlayerAction playerAction{};
+        auto it{ std::find(options.actions.begin(), options.actions.end(), ActionType::CHECK) };
+        if (it != options.actions.end())
+        {
+            playerAction.actionType = ActionType::CHECK;
+        }
+        else
+        {
+            playerAction.actionType = ActionType::FOLD;
+        }
+        
+        sendAction(actionRequest, playerAction);
+    }
+}
+
+void ActionHud::drawTimer(const ViewportLayout& layout)
+{
+    if (!remainingTime.has_value()) return;
+    
+    double time{ remainingTime.value() };
+
+    std::string timeText{ std::to_string(static_cast<int>(std::ceil(time))) };
+    
+    ImU32 timerColor{ time < MoveTimer::WARNING_SECONDS ? MoveTimer::WARNING_COLOR : MoveTimer::NORMAL_COLOR };
+
+    drawTimerAtAnchor(layout, ImGui::GetFont(), MoveTimer::TEXT_SIZE*layout.scale, MoveTimer::ANCHOR, timerColor, MoveTimer::PREFIX_TEXT + timeText);
 
 }

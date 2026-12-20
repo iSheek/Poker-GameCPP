@@ -188,6 +188,7 @@ void Application::processInput()
 void Application::startGame(const GameSettings& gameSettings)
 {
     resetGame();
+    actionHud.setHasTimeLimit(gameSettings.isMultiplayer);
     localPlayerNick = gameSettings.nickname;
     jThread = std::jthread([this, gameSettings](std::stop_token stopToken) {
         try {
@@ -263,7 +264,7 @@ void Application::renderMenu(const ViewportLayout& layoutInfo)
 
 void Application::renderGame(const ViewportLayout& layoutInfo)
 {
-    bool isGameFrozen{ isPaused && !lastGameSettings.isMultiplayer};
+    bool isGameFrozen{ isPaused && !lastGameSettings.isMultiplayer };
     if (!isGameFrozen)
     {
         if (pauseTime > 0)
@@ -285,9 +286,13 @@ void Application::renderGame(const ViewportLayout& layoutInfo)
     if (tableView.has_value())
     {
         tableView.value().drawText(layoutInfo, lastGameSettings.isMultiplayer);
+        if (!actionRequest.has_value())
+        {
+            tableView.value().drawShowdownResult(layoutInfo);
+        }
     }
 
-    #ifndef NDEBUG
+#ifndef NDEBUG
     ImGui::SetNextWindowCollapsed(true, ImGuiCond_Once);
     ImGui::Begin("DEBUGLOG");
     ImGui::BeginChild("LOGSCROLL");
@@ -295,34 +300,34 @@ void Application::renderGame(const ViewportLayout& layoutInfo)
     if (ImGui::GetScrollY() >= ImGui::GetScrollMaxY()) ImGui::SetScrollHereY(1.0f);
     ImGui::EndChild();
     ImGui::End();
-    #endif
-    
-    if (tableView.has_value() && !actionRequest.has_value())
-    {
-        tableView.value().drawShowdownResult(layoutInfo);
-    }
+#endif
 
-    if (!isPaused)
+    if (!gameEndStatus.has_value())
     {
-        actionHud.draw(layoutInfo, actionRequest);
-    }
-    else
-    {
-        PauseMenu::Action pauseResult = pauseMenu.draw(layoutInfo);
-        switch (pauseResult)
+        actionHud.update(deltaTime, actionRequest);
+        actionHud.drawTimer(layoutInfo);
+        if (!isPaused)
         {
-        case PauseMenu::Action::NONE:
-            break;
-        case PauseMenu::Action::RESUME:
-            isPaused = false;
-            break;
-        case PauseMenu::Action::RETURN_TO_MAIN_MENU:
-            currentScreen = Screen::MENU;
-            resetGame();
-            break;
-        default:
-            assert(false);
-            break;
+            actionHud.draw(layoutInfo, actionRequest);
+        }
+        else
+        {
+            PauseMenu::Action pauseResult = pauseMenu.draw(layoutInfo);
+            switch (pauseResult)
+            {
+            case PauseMenu::Action::NONE:
+                break;
+            case PauseMenu::Action::RESUME:
+                isPaused = false;
+                break;
+            case PauseMenu::Action::RETURN_TO_MAIN_MENU:
+                currentScreen = Screen::MENU;
+                resetGame();
+                break;
+            default:
+                assert(false);
+                break;
+            }
         }
     }
     drawEndGameOptions(layoutInfo);

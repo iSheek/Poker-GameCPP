@@ -10,5 +10,11 @@ namespace LibConstants
 	// this max is for everything (even bots use this rule)
 	inline constexpr int MAX_NICK_LENGTH{ 12 };
 
-	inline constexpr float MOVE_TIMER_SECONDS{ 30.0f };
+	// in debug 10 sec, otherwise 30 sec
+#ifndef NDEBUG
+	inline constexpr double MOVE_TIMER_SECONDS{ 10.0 };
+#else 
+	inline constexpr double MOVE_TIMER_SECONDS{ 30.0 };
+#endif // !NDEBUG
+
 }
