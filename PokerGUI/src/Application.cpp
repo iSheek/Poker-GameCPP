@@ -320,7 +320,7 @@ void Application::renderGame(const ViewportLayout& layoutInfo)
         }
         else
         {
-            PauseMenu::Action pauseResult = pauseMenu.draw(layoutInfo);
+            PauseMenu::Action pauseResult = pauseMenu.draw(layoutInfo, resourceManager.getTextureRef(TextureNames::CARDS_ATLAS), resourceManager.getTextureRef(TextureNames::CARD_FRAME));
             switch (pauseResult)
             {
             case PauseMenu::Action::NONE:

@@ -559,6 +559,11 @@ namespace GUIConstants
 		inline constexpr Cstr BACK_TO_MAIN_MENU_TEXT{ "RETURN TO MAIN MENU" };
 
 		inline constexpr Cstr BACK_BUTTON_TEXT{ "BACK" };
+		
+		inline constexpr float HELP_CARD_SIZE{ SpriteConstants::CARD_CELL_WIDTH / 2.0f};
+		static_assert(SpriteConstants::CARD_CELL_WIDTH == SpriteConstants::CARD_CELL_HEIGHT);
+		
+		
 		struct ExampleHand
 		{
 			PokerHand hand{PokerHand::HIGH_CARD};

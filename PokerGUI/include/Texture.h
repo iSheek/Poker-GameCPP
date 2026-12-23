@@ -66,4 +66,13 @@ public:
 		return height;
 	}
 
+	/**
+	* @brief Getter of the id
+	* @return texture's id
+	*/
+	unsigned int getId() const
+	{
+		return id;
+	}
+
 };

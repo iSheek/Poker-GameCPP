@@ -28,6 +28,15 @@ namespace CardObjectUtils
 	* @return vector containing logic cards that will be highlighted
 	*/
 	std::vector<Card> getCardsToHighlight(const HandScore& handScore);
+
+	/**
+	* @brief Helper function that gets UVRect from the atlas of the desired card
+	* @details If CardSuit is None then it will always be hidden
+	* @param card which card's UVRect we want
+	* @param isHidden should the UVRect be of the hidden card
+	* @return glm::vec4 of mapped UVRect for the desired card
+	*/
+	glm::vec4 getAtlasMappedUVRect(const Card& card, bool isHidden = false);
 }
 
 /**

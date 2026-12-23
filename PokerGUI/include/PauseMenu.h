@@ -5,6 +5,7 @@
  */
 
 #include "Framebuffer.h"
+#include "Texture.h"
 
 /**
 * @brief Class that represents menu when paused during the game
@@ -42,16 +43,21 @@ private:
 
 	/**
 	* @brief Helper method that draws the help tab of the pause menu
+	* @param layout used for scaling from virtual dimensions
+	* @param cardsAtlas texture of the cards' atlas
+	* @param frameTexture texture of the card's frame
 	*/
-	void drawHelp();
+	void drawHelp(const ViewportLayout& layout, const Texture& cardsAtlas, const Texture& frameTexture);
 public:
 
 	/**
 	* @brief Method that draws current tab of the pause menu
 	* @param layout used for scaling from virtual dimensions
+	* @param cardsAtlas texture of the cards' atlas
+	* @param frameTexture texture of the card's frame
 	* @returns result of the tab
 	*/
-	Action draw(const ViewportLayout& layout);
+	Action draw(const ViewportLayout& layout, const Texture& cardsAtlas, const Texture& frameTexture);
 
 	/**
 	* @brief Method that resets the current tab to default one (MAIN)
