@@ -250,22 +250,23 @@ MenuResult MainMenu::drawSettings(bool isFullscreen)
 		chosenResolutionMultiplier += 1;
 	}
 	ImGui::EndDisabled();
-	
+	ImGui::EndDisabled();
 	ImVec2 buttonSize{ ImGuiUtils::getButtonSizeForNButtons(2)};
 
-	if (ImGui::Button(Menu::APPLY_LABEL, buttonSize))
-	{
-		returnResult.action = MenuResult::Action::SET_RESOLUTION;
-		returnResult.resolutionMultiplier = chosenResolutionMultiplier;
-	}
-
-	ImGui::EndDisabled();
-	ImGui::SameLine();
 	if (ImGui::Button(Menu::BACK_LABEL, buttonSize))
 	{
 		errorMessage.clear();
 		currentTab = MenuTab::MAIN;
 	}
+	
+	ImGui::SameLine();
+	ImGui::BeginDisabled(isFullscreen);
+	if (ImGui::Button(Menu::APPLY_LABEL, buttonSize))
+	{
+		returnResult.action = MenuResult::Action::SET_RESOLUTION;
+		returnResult.resolutionMultiplier = chosenResolutionMultiplier;
+	}
+	ImGui::EndDisabled();
 
 	return returnResult;
 }
