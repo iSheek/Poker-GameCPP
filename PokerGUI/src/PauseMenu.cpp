@@ -7,8 +7,11 @@
 #include "Framebuffer.h"
 #include "GUIConstants.h"
 #include "CardFormatter.h"
+#include "CardObject.h"
+#include "HandEvaluator.h"
 
 #include <imgui.h>
+#include <algorithm>
 #include <cassert>
 
 using namespace GUIConstants;
@@ -37,7 +40,7 @@ PauseMenu::Action PauseMenu::drawMain()
 }
 
 
-void PauseMenu::drawHelp()
+void PauseMenu::drawHelp(const ViewportLayout& layout, const Texture& cardsAtlas, const Texture& frameTexture)
 {
 	ImVec2 buttonSize{ ImGui::GetContentRegionAvail().x, 0 };
 
@@ -46,28 +49,57 @@ void PauseMenu::drawHelp()
 		currentTab = MenuTab::MAIN;
 	}
 
+	ImTextureRef imCardsAtlas{ static_cast<ImTextureID>(cardsAtlas.getId()) };
+	ImTextureRef imFrameTexture{ static_cast<ImTextureID>(frameTexture.getId()) };
+
+	ImVec2 cardSize{ PauseConstants::HELP_CARD_SIZE * layout.scale, PauseConstants::HELP_CARD_SIZE * layout.scale };
+	ImU32 frameColor{ ImGui::ColorConvertFloat4ToU32({SpriteConstants::FRAME_MULTIPLIER.x, SpriteConstants::FRAME_MULTIPLIER.y, SpriteConstants::FRAME_MULTIPLIER.z, SpriteConstants::FRAME_MULTIPLIER.w })};
+
+	ImGui::BeginChild("##exampleCards", {0,0});
 	for (const auto& exampleHand : PauseConstants::EXAMPLE_HANDS)
 	{
 		ImGui::TextUnformatted(CardFormatter::getHandName(exampleHand.hand).c_str());
+		ImGui::PushTextWrapPos();
+		ImGui::TextUnformatted(exampleHand.description);
+		ImGui::PopTextWrapPos();
+		
+		HandScore handScore{ HandEvaluator::Evaluate(std::vector<Card>(exampleHand.exampleCards.begin(), exampleHand.exampleCards.end())) };
+		
+		auto cardsToHighlight{ CardObjectUtils::getCardsToHighlight(handScore) };
+
 		for (size_t i{ 0 }; i < exampleHand.exampleCards.size(); ++i)
 		{
-			ImGui::TextUnformatted(CardFormatter::getCardName(exampleHand.exampleCards[i]).shortCardString().c_str());
+			auto pos{ ImGui::GetCursorScreenPos() };
+			ImVec2 pMax{ pos.x + cardSize.x, pos.y + cardSize.y };
+
+			glm::vec4 uv{ CardObjectUtils::getAtlasMappedUVRect(exampleHand.exampleCards[i]) };
+
+			ImVec2 uv0{ uv.x, uv.y + uv.w };
+			ImVec2 uv1{ uv.x + uv.z, uv.y };
+
+			ImGui::GetWindowDrawList()->AddImage(imCardsAtlas, pos, pMax, uv0, uv1);
+
+			auto it{ std::find(cardsToHighlight.begin(), cardsToHighlight.end(), exampleHand.exampleCards[i]) };
+			if (it != cardsToHighlight.end())
+			{
+				ImGui::GetWindowDrawList()->AddImage(imFrameTexture, pos, pMax, {0,1}, {1,0}, frameColor);
+			}
+			ImGui::Dummy(cardSize);
 			if (i + 1 == exampleHand.exampleCards.size())
 			{
 				break;
 			}
 			ImGui::SameLine();
 		}
-		ImGui::PushTextWrapPos();
-		ImGui::TextUnformatted(exampleHand.description);
-		ImGui::PopTextWrapPos();
-		ImGui::TextUnformatted("==========================================");
+
+		ImGui::Separator();
 	}
+	ImGui::EndChild();
 
 }
 
 
-PauseMenu::Action PauseMenu::draw(const ViewportLayout& layout)
+PauseMenu::Action PauseMenu::draw(const ViewportLayout& layout, const Texture& cardsAtlas, const Texture& frameTexture)
 {
     auto position{ layout.getImGuiPosition({ VirtualResolution::WIDTH / 2, VirtualResolution::HEIGHT / 2 }) };
 
@@ -84,7 +116,7 @@ PauseMenu::Action PauseMenu::draw(const ViewportLayout& layout)
 		result = drawMain();
 		break;
 	case PauseMenu::MenuTab::HELP:
-		drawHelp();
+		drawHelp(layout, cardsAtlas, frameTexture);
 		break;
 	default:
 		assert(false);
