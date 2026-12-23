@@ -18,7 +18,7 @@ using namespace GUIConstants;
 MenuResult MainMenu::drawMain()
 {
 
-	ImVec2 buttonSize{ ImGui::GetContentRegionAvail().x, 0 };
+	ImVec2 buttonSize{ ImGuiUtils::getButtonSizeForNButtons(1).x, ImGuiUtils::getButtonHeightForNRows(4)};
 
 	if (ImGui::Button(Menu::SINGLEPLAYER_BUTTON_TEXT, buttonSize))
 	{
@@ -281,6 +281,7 @@ MenuResult MainMenu::draw(const ViewportLayout& layout, bool isFullscreen)
 	ImGui::SetNextWindowSize({Menu::WIDTH*layout.scale, Menu::HEIGHT*layout.scale});
 	ImGui::Begin("##MENU", nullptr,
 		ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
+	ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * Menu::FONT_MULTIPLIER);
 	switch (currentTab)
 	{
 	case MainMenu::MenuTab::MAIN:
@@ -305,6 +306,7 @@ MenuResult MainMenu::draw(const ViewportLayout& layout, bool isFullscreen)
 		assert(false);
 		break;
 	}
+	ImGui::PopFont();
 	ImGui::End();
 
 

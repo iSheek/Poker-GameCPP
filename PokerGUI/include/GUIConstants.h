@@ -108,6 +108,9 @@ namespace GUIConstants
 		inline constexpr Cstr EMPTY_ADDRESS_MESSAGE{ "ERROR ADDRESS FIELD IS EMPTY" };
 
 		inline constexpr Cstr FULLSCREEN_CHECKBOX_TEXT{ "FULLSCREEN" };
+	
+		inline constexpr float FONT_MULTIPLIER{ 1.5f };
+		static_assert(FONT_MULTIPLIER > 0.0f);
 	}
 
 	/**
