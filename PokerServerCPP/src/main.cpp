@@ -4,7 +4,6 @@
  */
 #include <iostream>
 #include "Deck.h"
-// #include "TesterCLI.h"
 #include <memory>
 #include "TexasHoldemManager.h"
 #include "ConsolePlayerChannel.h"
@@ -15,96 +14,54 @@
 #include <chrono>
 #include <boost/asio.hpp>
 #include <nlohmann/json.hpp>
-
-using asiotcp = boost::asio::ip::tcp;
-using json = nlohmann::json;
-
-constexpr int PORT = 1234;
+#include <random>
+#include "MonteCarlo.h"
+#include "HandEvaluator.h"
+#include "CardFormatter.h"
 
 int main() {
+    
+    std::mt19937 gen{ 12345 };
 
-    /*
-    //try {
-    //    auto outputHandler = std::make_shared<ConsoleOutputHandler>();
-    //    auto inputHandler = std::make_shared<ConsoleInputHandler>();
-    //    TexasHoldemManager manager(outputHandler);
 
-    //    int startingChips = 10000;
-
-    //    auto player1 = std::make_shared<HumanPlayerLogic>(startingChips, inputHandler);
-    //    player1->setPlayerName("YOU");
-
-    //    auto bot1 = std::make_shared<BotPlayerLogic>(startingChips);
-    //    auto bot2 = std::make_shared<BotPlayerLogic>(startingChips);
-
-    //    manager.addPlayer(player1);
-    //    manager.addPlayer(bot1);
-    //    manager.addPlayer(bot2);
-
-    //    while (true) {
-    //        manager.playRound();
-
-    //        if (player1->getChips() == 0 || bot1->getChips() == 0) {
-    //            std::this_thread::sleep_for(std::chrono::milliseconds(500));
-    //            std::cout << "\n\nYOU LOST!!!!\n";
-    //            break;
-    //        }
-
-    //        std::cout << "\nPRESS ENTER TO CONTINUE\n";
-    //        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-    //        std::cin.get();
-    //    }
-    //}
-    //catch (const std::exception& e) {
-    //    std::cerr << "\nFATAL ERROR: " << e.what() << "\n";
-    //}
-
-    try
     {
-        boost::asio::io_context io_context;
+        Card firstCard{ .suit = CardSuit::SPADES, .rank = CardRank::ACE };
+        Card secondCard{ .suit = CardSuit::CLUBS, .rank = CardRank::ACE };
 
-        asiotcp::acceptor acceptor(io_context, asiotcp::endpoint(asiotcp::v4(), PORT));
+        auto beforeTime{ std::chrono::steady_clock::now() };
+        MonteCarlo::OutcomeCount outcomes{ MonteCarlo::getOutcomes({firstCard, secondCard}, {}, 1, gen, 10000) };
+        auto afterTime{ std::chrono::steady_clock::now() };
 
-        std::cout << "SERVER WAITING FOR PLAYERS... \n";
-
-        // std::vector<asiotcp::socket> allSockets;
-
-
-        asiotcp::socket socket(io_context);
-
-        acceptor.accept(socket);
-
-        std::cout << "USER HAS CONNECTED\n";
-
-
-        std::string message;
-
-        Card testCard = { CardSuit::HEARTS, CardRank::ACE };
-
-        json j = testCard;
-
-        std::string toSend = j.dump() + '\n';
-
-        
-        boost::system::error_code error;
-        boost::asio::write(socket, boost::asio::buffer(toSend), error);
-
- 
+        std::cout << "STARTING CARDS: " << CardFormatter::getCardName(firstCard).wholeCardString() << ", " << CardFormatter::getCardName(secondCard).wholeCardString() << '\n';
+        std::cout << "====================================\n";
+        std::cout << "WINS: " << outcomes.wins << '\n';
+        std::cout << "TIES: " << outcomes.ties << '\n';
+        std::cout << "LOSSES: " << outcomes.losses << '\n';
+        std::cout << "====================================\n";
+        std::cout << "EQUITY: " << outcomes.getEquity() << '\n';
+        std::cout << "====================================\n";
+        std::cout << "TIME: " << std::chrono::duration_cast<std::chrono::milliseconds>(afterTime - beforeTime).count() << "MS\n";
     }
-    catch (std::exception& e)
+
+    std::cout << "\n\n\n";
+
     {
-        std::cout << "ERROR: " << e.what() << std::endl;
-    }
-    */
+        Card firstCard{ .suit = CardSuit::SPADES, .rank = CardRank::SEVEN };
+        Card secondCard{ .suit = CardSuit::HEARTS, .rank = CardRank::TWO };
 
-    try
-    {
-        ServerManager server(2, 1234);
-        server.acceptPlayers();
-        server.startGame(1000, {});
-    }
-    catch (std::exception& e) {
-        std::cout << "ERROR: " << e.what() << "\n";
+        auto beforeTime{ std::chrono::steady_clock::now() };
+        MonteCarlo::OutcomeCount outcomes{ MonteCarlo::getOutcomes({firstCard, secondCard}, {}, 1, gen, 10000) };
+        auto afterTime{ std::chrono::steady_clock::now() };
+
+        std::cout << "STARTING CARDS: " << CardFormatter::getCardName(firstCard).wholeCardString() << ", " << CardFormatter::getCardName(secondCard).wholeCardString() << '\n';
+        std::cout << "====================================\n";
+        std::cout << "WINS: " << outcomes.wins << '\n';
+        std::cout << "TIES: " << outcomes.ties << '\n';
+        std::cout << "LOSSES: " << outcomes.losses << '\n';
+        std::cout << "====================================\n";
+        std::cout << "EQUITY: " << outcomes.getEquity() << '\n';
+        std::cout << "====================================\n";
+        std::cout << "TIME: " << std::chrono::duration_cast<std::chrono::milliseconds>(afterTime - beforeTime).count() << "MS\n";
     }
 
     return 0;

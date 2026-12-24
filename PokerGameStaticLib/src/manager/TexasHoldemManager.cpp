@@ -88,14 +88,19 @@ void TexasHoldemManager::bettingRound(int startingIndex)
 {
 	this->currentTableState.lastFullRaiseAmount = bigBlind;
 
+	this->currentTableState.playersInRound = 0;
 	int playersToAct{};
 	int playerIndex{};
 	for (int i{}; i < pPlayers.size(); ++i)
 	{
-		if (!pPlayers[i]->getHasFolded() && pPlayers[i]->getChips() > 0)
+		if (!pPlayers[i]->getHasFolded())
 		{
-			playersToAct++;
-			playerIndex = i;
+			this->currentTableState.playersInRound++;
+			if (pPlayers[i]->getChips() > 0)
+			{
+				playersToAct++;
+				playerIndex = i;
+			}
 		}
 	}
 
@@ -211,9 +216,8 @@ void TexasHoldemManager::bettingRound(int startingIndex)
 				break;
 			}
 			case ActionType::FOLD:
-				pPlayer->fold();
-				break;
 			default:
+				this->currentTableState.playersInRound--;
 				pPlayer->fold();
 				break;
 			}
