@@ -139,7 +139,7 @@ GameEndStatus GameApplication::startSingleplayer()
 
 	for (int i = 0; i < (playerCount-1); ++i)
 	{
-		auto bot = std::make_shared<BotPlayerLogic>(botNames[i], this->startingChips);
+		auto bot = std::make_shared<BotPlayerLogic>(botNames[i], this->startingChips, this->stopToken);
 		manager.addPlayer(bot);
 	}
 

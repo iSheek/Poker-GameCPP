@@ -20,6 +20,7 @@ struct TableState
 	int lastFullRaiseAmount{};				///< How much does raise increased (at the start of each phase it is equal to big blind)
 	std::string playerWithCurrentMove{};	///< name of the player who currently has move
 	std::string dealerName{};				///< name of the dealer
+	int playersInRound{};					///< number of non-folded players active in game (includes player who makes decision)
 
 	/**
 	 * @brief Resets the table state for a new round
@@ -32,7 +33,8 @@ struct TableState
 		this->communityCards.clear();
 		this->playerWithCurrentMove.clear();
 		this->dealerName.clear();
+		this->playersInRound = 0;
 	}
 };
 
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(TableState, amountToCall, currentHighestBet, currentPot, communityCards, lastFullRaiseAmount, playerWithCurrentMove, dealerName)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(TableState, amountToCall, currentHighestBet, currentPot, communityCards, lastFullRaiseAmount, playerWithCurrentMove, dealerName, playersInRound)
