@@ -37,6 +37,7 @@
     <ClCompile Include="src\server\NetworkPlayerChannel.cpp" />
     <ClCompile Include="src\server\ServerManager.cpp" />
     <ClCompile Include="src\manager\TexasHoldemManager.cpp" />
+    <ClCompile Include="tests\src\HandEvaluatorTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\GameEndStatusFormatter.h" />

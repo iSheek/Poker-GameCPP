@@ -12,6 +12,7 @@
     },
     "nlohmann-json",
     "stb",
-    "whereami"
+    "whereami",
+    "gtest"
   ]
 }

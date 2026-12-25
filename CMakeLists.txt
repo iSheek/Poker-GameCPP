@@ -6,7 +6,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Boost CONFIG REQUIRED COMPONENTS asio)
 find_package(nlohmann_json CONFIG REQUIRED)
+find_package(GTest CONFIG REQUIRED)
+find_package(unofficial-whereami CONFIG REQUIRED)
 
+enable_testing()
 add_subdirectory(PokerGameStaticLib)
-add_subdirectory(PokerServerCPP)
 add_subdirectory(PokerClientCPP)

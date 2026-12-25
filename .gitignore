@@ -76,3 +76,4 @@ lib/
 bin/
 imgui.ini
 *.aps
+out/
