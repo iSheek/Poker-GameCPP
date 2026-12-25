@@ -206,3 +206,69 @@ TEST(BettingRules, PlayerChipsEqualMinRaise)
 	EXPECT_EQ(options.minRaiseTo, options.maxRaiseTo);
 	EXPECT_EQ(options.minRaiseTo, 2800);
 }
+
+
+TEST(BettingRules, NONEReturnsFalse)
+{
+	BettingRules::AvailableOptions optionsWithNONEOnly{ .actions = {ActionType::NONE} };
+	PlayerAction playerAction{ .actionType = ActionType::NONE };
+	
+	BettingRules::AvailableOptions randomOptions{ .actions = {ActionType::FOLD, ActionType::CALL} };
+
+	EXPECT_FALSE(BettingRules::isActionValid(optionsWithNONEOnly, playerAction));
+	EXPECT_FALSE(BettingRules::isActionValid(randomOptions, playerAction));
+}
+
+TEST(BettingRules, ActionNotInListReturnsFalse)
+{
+	BettingRules::AvailableOptions optionsWithRaise{ .actions = {ActionType::FOLD, ActionType::CALL}, .minRaiseTo = 100, .maxRaiseTo = 5000 };
+	PlayerAction playerAction{ .actionType = ActionType::RAISE, .amount = 1000 };
+
+	EXPECT_FALSE(BettingRules::isActionValid(optionsWithRaise, playerAction));
+}
+
+TEST(BettingRules, RaiseUnderMinReturnsFalse)
+{
+	BettingRules::AvailableOptions optionsWithRaise{ .actions = {ActionType::FOLD, ActionType::CALL, ActionType::RAISE}, .minRaiseTo = 100, .maxRaiseTo = 1000 };
+	PlayerAction playerAction{ .actionType = ActionType::RAISE, .amount = 10 };
+
+	EXPECT_FALSE(BettingRules::isActionValid(optionsWithRaise, playerAction));
+}
+
+TEST(BettingRules, RaiseOverMaxReturnsFalse)
+{
+	BettingRules::AvailableOptions optionsWithRaise{ .actions = {ActionType::FOLD, ActionType::CALL, ActionType::RAISE}, .minRaiseTo = 100, .maxRaiseTo = 1000 };
+	PlayerAction playerAction{ .actionType = ActionType::RAISE, .amount = 2000 };
+
+	EXPECT_FALSE(BettingRules::isActionValid(optionsWithRaise, playerAction));
+}
+
+TEST(BettingRules, RaiseEqualMaxReturnsTrue)
+{
+	BettingRules::AvailableOptions optionsWithRaise{ .actions = {ActionType::FOLD, ActionType::CALL, ActionType::RAISE}, .minRaiseTo = 100, .maxRaiseTo = 1000 };
+	PlayerAction playerAction{ .actionType = ActionType::RAISE, .amount = 1000 };
+
+	EXPECT_TRUE(BettingRules::isActionValid(optionsWithRaise, playerAction));
+}
+
+TEST(BettingRules, RaiseEqualMinReturnsTrue)
+{
+	BettingRules::AvailableOptions optionsWithRaise{ .actions = {ActionType::FOLD, ActionType::CALL, ActionType::RAISE}, .minRaiseTo = 100, .maxRaiseTo = 1000 };
+	PlayerAction playerAction{ .actionType = ActionType::RAISE, .amount = 100 };
+
+	EXPECT_TRUE(BettingRules::isActionValid(optionsWithRaise, playerAction));
+}
+
+TEST(BettingRules, CorrectActionWithoutAmountReturnsTrue)
+{
+	BettingRules::AvailableOptions optionsWithCall{ .actions = {ActionType::FOLD, ActionType::CALL, ActionType::RAISE}, .minRaiseTo = 100, .maxRaiseTo = 1000 };
+	BettingRules::AvailableOptions optionsWithCheck{ .actions = {ActionType::FOLD, ActionType::CHECK, ActionType::RAISE}, .minRaiseTo = 100, .maxRaiseTo = 1000 };
+
+	PlayerAction callAction{ .actionType = ActionType::CALL, .amount = 0 };
+	PlayerAction checkAction{ .actionType = ActionType::CHECK, .amount = 0 };
+	PlayerAction foldAction{ .actionType = ActionType::FOLD, .amount = 0 };
+
+	EXPECT_TRUE(BettingRules::isActionValid(optionsWithCall, callAction));
+	EXPECT_TRUE(BettingRules::isActionValid(optionsWithCheck, checkAction));
+	EXPECT_TRUE(BettingRules::isActionValid(optionsWithCheck, foldAction));
+}
