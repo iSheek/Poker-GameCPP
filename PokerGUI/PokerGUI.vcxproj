@@ -207,6 +207,7 @@ xcopy /E /I /Y "$(ProjectDir)data" "$(OutDir)data"</Command>
     <ClInclude Include="include\SpriteRenderer.h" />
     <ClInclude Include="include\TableView.h" />
     <ClInclude Include="include\Texture.h" />
+    <ClInclude Include="resource.h" />
     <ClInclude Include="third_party\glad\glad.h" />
     <ClInclude Include="third_party\KHR\khrplatform.h" />
   </ItemGroup>
@@ -218,6 +219,12 @@ xcopy /E /I /Y "$(ProjectDir)data" "$(OutDir)data"</Command>
     <ProjectReference Include="..\PokerGameStaticLib\PokerGameStaticLib.vcxproj">
       <Project>{ec5fa61a-8590-43bb-9a4c-5d8868fc8352}</Project>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Resource.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="res\icon.ico" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
