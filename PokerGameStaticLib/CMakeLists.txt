@@ -33,3 +33,6 @@ ENDIF()
 
 target_link_libraries(PokerGameStaticLib PUBLIC nlohmann_json::nlohmann_json)
 target_link_libraries(PokerGameStaticLib PUBLIC Boost::asio)
+target_link_libraries(PokerGameStaticLib PRIVATE unofficial::whereami::whereami)
+
+add_subdirectory(tests)
