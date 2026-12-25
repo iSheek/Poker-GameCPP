@@ -43,6 +43,11 @@ private:
     * @brief Helper method that makes window go windowed mode
     */
     void goWindowed();
+
+    /**
+    * @brief Helper method that sets window's icon
+    */
+    void setWindowIcon();
 public:
     /**
     * @brief Main constructor that initializes everything

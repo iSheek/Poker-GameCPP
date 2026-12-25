@@ -5,9 +5,21 @@
 
 #include "AppWindow.h"
 #include "GUIConstants.h"
+#include "PathUtils.h"
 
+#include <stb_image.h>
 #include <cstdio>
+#include <filesystem>
 #include <stdexcept>
+#include <memory>
+#include <vector>
+#include <iostream>
+
+namespace
+{
+    auto deleteLambda = [](unsigned char* image) {stbi_image_free(image); };
+    using imageDeleter = decltype(deleteLambda);    
+}
 
 /**
 * @brief Custom function for error callback from GLFW
@@ -44,6 +56,8 @@ void AppWindow::initGLFW()
     glfwMakeContextCurrent(window);
     glfwSwapInterval(1); // Enable vsync
 
+    setWindowIcon();
+
     glfwGetMonitorContentScale(glfwGetPrimaryMonitor(), &mainScale, NULL);
 }
 
@@ -71,6 +85,35 @@ void AppWindow::setFullscreen()
 void AppWindow::goWindowed()
 {
     glfwSetWindowMonitor(window, nullptr, xyWindowPos.x, xyWindowPos.y, windowSize.x, windowSize.y, 0);
+}
+
+void AppWindow::setWindowIcon()
+{
+    std::vector<std::unique_ptr<unsigned char, imageDeleter>> iconPointers{};
+    std::vector<GLFWimage> glfwImages{};
+    stbi_set_flip_vertically_on_load(false);
+
+    for (const auto& fileName : GUIConstants::FileNames::ICON_FILES_NAMES )
+    {
+        std::filesystem::path path{ PathUtils::getMainDirPath() / GUIConstants::FolderNames::RESOURCES_FOLDER_NAME / fileName};
+        int width{};
+        int height{};
+        int nrChannels{};
+
+        std::unique_ptr<unsigned char, imageDeleter> iconPointer{stbi_load(path.string().c_str(), &width, &height, &nrChannels, STBI_rgb_alpha)};
+        if (iconPointer == nullptr)
+        {
+            std::cerr << "ERROR ICON MISSING! " << path.string() << '\n';
+            continue;
+        }
+        GLFWimage image{ width, height, iconPointer.get() };
+        glfwImages.push_back(image);
+        iconPointers.push_back(std::move(iconPointer));    
+    }
+    stbi_set_flip_vertically_on_load(true);
+
+    if (glfwImages.size() == 0) return;
+    glfwSetWindowIcon(window, static_cast<int>(glfwImages.size()), glfwImages.data());
 }
 
 void AppWindow::setWindowSize(int width, int height)

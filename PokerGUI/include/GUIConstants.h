@@ -133,6 +133,13 @@ namespace GUIConstants
 		inline constexpr Cstr CARDS_ATLAS_FILE{ "cardsatlas.png" };
 		inline constexpr Cstr CHIP_TEXTURE_FILE{ "chipsprite.png" };
 		inline constexpr Cstr CARD_FRAME_TEXTURE_FILE{ "cardframe.png" };
+	
+		inline constexpr Cstr ICON_16_FILE{ "icon_16.png" };
+		inline constexpr Cstr ICON_32_FILE{ "icon_32.png" };
+		inline constexpr Cstr ICON_256_FILE{ "icon_256.png" };
+		
+		inline constexpr std::array<Cstr, 3> ICON_FILES_NAMES{ ICON_16_FILE, ICON_32_FILE, ICON_256_FILE };
+
 	}
 
 	/**
