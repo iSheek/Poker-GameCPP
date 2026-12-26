@@ -45,6 +45,7 @@ public:
 	 * @details Useful for dependency injection, allowing custom logic for input/output (e.g., for GUI or testing).
 	 * @param gameSettings A structure containing all setup parameters.
 	 * @param pHandler Shared pointer to an initialized Input/Output Handler.
+	 * @param stopToken stop_token object used for stopping the game
 	 */
 	GameApplication(GameSettings gameSettings, std::shared_ptr<IPlayerChannel> pHandler, std::stop_token stopToken = {}) :
 		playerName(gameSettings.nickname), 

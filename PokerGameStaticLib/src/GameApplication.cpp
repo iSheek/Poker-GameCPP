@@ -8,8 +8,6 @@
 #include "TexasHoldemManager.h"
 #include "HumanPlayerLogic.h"
 #include "BotPlayerLogic.h"
-#include "IOutputHandler.h"
-#include "IInputHandler.h"
 #include "ClientNetworkManager.h"
 #include "ServerManager.h"
 #include "PathUtils.h"
@@ -24,7 +22,6 @@
 #include <thread>
 #include <memory>
 #include <fstream>
-#include <sstream>
 #include <unordered_set>
 #include <stop_token>
 

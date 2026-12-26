@@ -35,7 +35,7 @@ private:
 	{
 		std::shared_ptr<HumanPlayerLogic> pHumanPlayer;				///< pointer to created humanplayerlogic when starting the game
 		std::shared_ptr<NetworkPlayerChannel> pNetworkChannel;		///< pointer to created channel when starting the game
-		bool hasEndedTheGame{ false };								///< flag that tells whether player is out of the game and received "you lost" or was removed after disconnecting
+		bool hasEndedTheGame{ false };								///< flag that tells whether player has lost connection or has lost the game
 	};
 
 	int playerCount{};									///< number of players
@@ -94,7 +94,7 @@ public:
 
 	/**
 	* @brief Method that stops the connection context
-	* @details It is thread-safe, it stops acceptPlayers TODO and doesn't stop current game
+	* @details It is thread-safe, it stops acceptPlayers and doesn't stop current game
 	*/
 	void stop();
 };

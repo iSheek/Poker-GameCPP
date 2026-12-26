@@ -85,10 +85,6 @@ PlayerAction NetworkPlayerChannel::requestAction(const TableState& tableState, c
 
 }
 
-void NetworkPlayerChannel::onPlayersCardDealt(const Card& card)
-{
-
-}
 
 using nlohmann::json;
 
@@ -102,17 +98,6 @@ void NetworkPlayerChannel::sendStringToSocket(std::string_view serializedData)
         isConnectionLost = true;
         std::cout << "ERROR: " << error.message() << "\n";
     }
-}
-
-void NetworkPlayerChannel::onCommunityCardDealt(const Card& card)
-{
-    json jSend{};
-
-    jSend["method"] = NetworkCommand::ON_COMMUNITY_CARD_DEALT;
-    jSend["data"]["card"] = card;
-
-    std::string serializedData = jSend.dump() + "\n";
-    sendStringToSocket(serializedData);
 }
 
 void NetworkPlayerChannel::onPlayerAction(const std::string& playerName, const PlayerAction& action)

@@ -10,8 +10,6 @@
 #include "Cards.h"
 #include <array>
 
-// TODO: CHANGE INPUT AND OUTPUT HANDLERS INTO PROPER MVC
-
 /**
  * @brief Interface for handling user input during the game
  */
@@ -26,11 +24,6 @@ public:
 	 */
 	virtual PlayerAction requestAction(const TableState& tableState, const PlayerState& playerState) = 0;
 	
-	/**
-	 * @brief Callback for when a card is dealt to the player
-	 * @param card The dealt card
-	 */
-	virtual void onPlayersCardDealt(const Card& card) = 0;
 	
 	/**
 	 * @brief Virtual destructor

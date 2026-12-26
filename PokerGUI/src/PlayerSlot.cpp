@@ -83,23 +83,6 @@ namespace
 		return nextCenter;
 	}
 
-	///**
-	//* @brief Helper function that gets center of the bet stack
-	//* @param slotCenter center of the box for slot
-	//* @return Unrounded center position of the bet stack
-	//*/
-	//glm::vec2 getBetCenter(glm::vec2 slotCenter)
-	//{
-	//	glm::vec2 dir{ getDirectionToTableCenter(slotCenter) };
-
-	//	glm::vec2 center{ getStackCenter(slotCenter) };
-
-	//	glm::vec2 nextCenter{ getNextBoxCenter(center, dir, glm::vec2(TableSlot::Chipstacks::STACK_BOX_WIDTH / 2.0f, TableSlot::Chipstacks::STACK_BOX_HEIGHT / 2.0f)) };
-
-	//	return nextCenter;
-	//}
-
-
 }
 
 PlayerSlot::PlayerSlot(glm::vec2 basePosition, const std::string& nickname, const Texture& chipTexture, const Texture& cardTexture, const Texture& cardFrameTexture) :

@@ -1,5 +1,8 @@
 #pragma once
-
+/**
+ * @file NickUtils.h
+ * @brief File containing declaration of NickUtils namespace
+ */
 #include "LibConstants.h"
 
 #include <algorithm>

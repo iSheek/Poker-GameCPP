@@ -24,7 +24,6 @@
 #include <vector>
 #include <optional>
 
-//TODO : IMPLEMENT BETTER EXCEPTION HANDLING
 
 /**
 * @brief Enum class that represents result of the connection attempt
@@ -66,7 +65,7 @@ public:
 	 * @brief Constructs the ClientNetworkManager.
 	 *
 	 * @param io_context Reference to the Boost Asio IO context
-	 * @param i/o Pointer to the handler managing input and output
+	 * @param pPlayerChannel Pointer to the handler managing input and output
 	 */
 	ClientNetworkManager(
 		boost::asio::io_context& io_context,
@@ -95,13 +94,6 @@ public:
 
 
 	/**
-	 * @brief Handles the event when a new community card is dealt on the table.
-	 *
-	 * @param jReceived The JSON object containing the newly dealt "card".
-	 */
-	void handleOnCommunityCardDealt(const nlohmann::json& jReceived);
-
-	/**
 	 * @brief Handles the server's request for the local player to make an action.
 	 *
 	 * @details Extracts the current table and player state, prompts the input handler
@@ -114,10 +106,9 @@ public:
 	/**
 	 * @brief Processes the showdown phase at the end of a round.
 	 *
-	 * @details Extracts the winners, the winning hand evaluation, and the total pot
-	 * amount, then passes this data to the output handler to display the results.
+	 * @details Extracts the ShowdownResult data from the json and calls function with data as argument pPlayerChannel->onShowdown
 	 *
-	 * @param jReceived The JSON object containing "winnerNames", "winningHand", and "pot".
+	 * @param jReceived The JSON object containing data for ShowdownResult
 	 */
 	void handleOnShowdown(const nlohmann::json& jReceived);
 

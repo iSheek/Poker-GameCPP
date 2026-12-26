@@ -10,7 +10,7 @@
 /**
  * @brief View for the console-based menu
  *
- * @details Implements the IMenuView interface to handle printing informations
+ * @details Implements the IMenuView interface to handle printing information
  * via the standard console.
  * 
  */

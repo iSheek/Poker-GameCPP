@@ -20,7 +20,7 @@ private:
 	/**
 	 * @brief Checks for the highest possible Straight Flush
 	 * @param cardsToCheck Sorted vector of cards
-	 * @pre vector of cards have to be sorted in descending order, and contain cards from single color
+	 * @pre vector of cards have to be sorted in descending order, and contain cards from single suit
 	 * @return Optional vector of 5 cards forming the hand
 	 */
 	static std::optional<std::vector<Card>> checkForHighestStraightFlush(const std::vector<Card>& cardsToCheck);
@@ -44,7 +44,7 @@ private:
 	/**
 	 * @brief Checks for the highest possible Flush
 	 * @param cardsToCheck Sorted vector of cards
-	 * @pre vector of cards have to be sorted in descending order, and contain cards from single color
+	 * @pre vector of cards have to be sorted in descending order, and contain cards from single suit
 	 * @return Optional vector of 5 cards forming the hand
 	 */
 	static std::optional<std::vector<Card>> checkForHighestFlush(const std::vector<Card>& cardsToCheck);
@@ -95,6 +95,7 @@ public:
 	 * @brief Evaluates a collection of cards to determine the best possible poker hand
 	 * @param allCardsInHand Vector of cards to evaluate
 	 * @throws std::runtime_error if there is any CardRank::NONE or CardSuit::NONE
+	 * @throws std::invalid_argument if vector doesnt have any cards
 	 * @return The evaluated score of the hand
 	 */
 	static HandScore Evaluate(std::vector<Card> allCardsInHand);

@@ -372,8 +372,6 @@ namespace GUIConstants
 		inline constexpr int COMMUNITY_CARDS_SLOT_WIDTH{ (Table::COMMUNITY_CARDS_COUNT * SpriteConstants::CARD_VISIBLE_WIDTH) 
 			+ ((Table::COMMUNITY_CARDS_COUNT - 1) * COMMUNITY_CARDS_GAP) };
 
-		inline constexpr float RIGHT_COMMUNITY_CARDS_EDGE{CENTER_OF_TABLE.x + (COMMUNITY_CARDS_SLOT_WIDTH / 2)};
-		inline constexpr float BOTTOM_COMMUNITY_CARDS_EDGE{CENTER_OF_TABLE.y - (SpriteConstants::CARD_VISIBLE_HEIGHT / 2)};
 
 
 		namespace Chipstacks
@@ -544,6 +542,7 @@ namespace GUIConstants
 		inline constexpr Cstr RETRY_BUTTON_TEXT{ "RETRY" };
 		inline constexpr Cstr NICKNAME_TAKEN_TEXT{ "NICKNAME IS ALREADY TAKEN" };
 		inline constexpr Cstr INVALID_NICKNAME_TEXT{ "INVALID NICKNAME" };
+		inline constexpr Cstr ERROR_TEXT{ "SOMETHING WENT WRONG!!" };
 	}
 
 	namespace WaitingForPlayersOverlay

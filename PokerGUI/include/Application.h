@@ -31,7 +31,7 @@ private:
     Framebuffer customFramebuffer{};                    ///< object managing custom framebuffer that puts image from virtual resolution into window's resolution
 
     ResourceManager resourceManager{};                  ///< object managing resources - created after ImGuiLayer since OpenGL resources has to be destroyed before context is destroyed
-    SpriteRenderer spriteRenderer;                      ///< object responsible for drawing sprites, it has to be created after resourceManager since he needs exisiting ShaderProgram
+    SpriteRenderer spriteRenderer;                      ///< object responsible for drawing sprites, it has to be created after resourceManager since he needs existing ShaderProgram
     
     std::optional<TableView> tableView{};               ///< object representing a view of the table
     std::string localPlayerNick{};                      ///< our own's nickname
@@ -55,7 +55,7 @@ private:
 
     EventQueue eventQueue{};                            ///< object responsible for queue of events, used in communication between rendering and receiving data
     std::optional<ActionRequestEvent> actionRequest{};  ///< space for pending request for action
-    std::jthread jThread{};                             ///< seperate thread
+    std::jthread jThread{};                             ///< separate thread
 
     double deltaTime{};                                 ///< time between frames so every movement will be tied to the time instead of frames
     double lastTime{};                                  ///< time of the last frame

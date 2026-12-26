@@ -18,16 +18,6 @@ void GUIPlayerChannel::checkStopRequest()
 	}
 }
 
-void GUIPlayerChannel::onCommunityCardDealt(const Card& card)
-{
-	checkStopRequest();
-
-	CommunityCardDealtEvent event{
-		.card = card
-	};
-	eventQueue.push(std::move(event));
-}
-
 void GUIPlayerChannel::onPlayerAction(const std::string& playerName, const PlayerAction& action)
 {
 	checkStopRequest();
@@ -93,10 +83,3 @@ PlayerAction GUIPlayerChannel::requestAction(const TableState& tableState, const
 	return returnAction;
 }
 
-void GUIPlayerChannel::onPlayersCardDealt(const Card& card)
-{
-	PlayerCardDealtEvent event{
-		.card = card
-	};
-	eventQueue.push(std::move(event));
-}

@@ -111,24 +111,6 @@ namespace {
                 tableViewRef.value().endDeal();
             }
         }
-        void operator()(const CommunityCardDealtEvent& event)
-        {
-            writeToDebugLog([&]() {
-                std::string toPush{ "COMMUNITY CARD DEALT: " };
-                auto card{ CardFormatter::getCardName(event.card) };
-                toPush += card.cardRankStr + " " + card.cardSuitStr;
-                return toPush;
-                });
-        }
-        void operator()(const PlayerCardDealtEvent& event)
-        {
-            writeToDebugLog([&]() {
-                std::string toPush{ "PLAYER CARD DEALT: " };
-                auto card{ CardFormatter::getCardName(event.card) };
-                toPush += card.cardRankStr + " " + card.cardSuitStr;
-                return toPush;
-                });
-        }
         void operator()(const GameEndEvent& event)
         {
             writeToDebugLog([&]() {
@@ -159,8 +141,7 @@ namespace {
 void Application::processInput()
 {
     if (ImGui::GetIO().WantTextInput) return;
-#ifndef NDEBUG
-    // TODO COMMA CLOSES WINDOW ONLY FOR TESTING
+#ifndef NDEBUG  // easier exit for debug
     if (ImGui::IsKeyPressed(ImGuiKey_Comma, false))
     {
         glfwSetWindowShouldClose(appWindow.getWindowPtr(), true);
@@ -214,6 +195,7 @@ void Application::startGame(const GameSettings& gameSettings)
         catch (const std::exception& e)
         {
             std::cerr << e.what() << '\n';
+            eventQueue.push(GameEndEvent{.gameEndStatus = GameEndStatus::UNEXPECTED_ERROR});
         }
         });
 }
@@ -394,6 +376,9 @@ void Application::drawEndGameOptions(const ViewportLayout& layoutInfo)
     case GameEndStatus::INVALID_NICKNAME:
         ImGui::TextUnformatted(EndGameOverlay::INVALID_NICKNAME_TEXT);
         break;
+    case GameEndStatus::UNEXPECTED_ERROR:
+        ImGui::TextUnformatted(EndGameOverlay::ERROR_TEXT);
+        break;
     case GameEndStatus::INTERRUPTED:
         assert(false);
         break;
@@ -451,7 +436,6 @@ void Application::drawWaitingForPlayers(const ViewportLayout& layoutInfo)
 
     if (ImGui::Button(WaitingForPlayersOverlay::CANCEL_BUTTON_TEXT, buttonSize))
     {
-        // TODO FIX: CANCEL COULD FREEZE WINDOW - FIX DURING CHANGING ASYNC_CONNECT WITH TIMER
         resetGame();
         currentScreen = Screen::MENU;
     }

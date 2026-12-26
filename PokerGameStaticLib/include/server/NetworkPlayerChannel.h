@@ -19,7 +19,7 @@
  /**
   * @brief Class handling input and output from and to server
   *
-  * @details This class uses tcp sockets from Boost.Asio for sending informations from the users to the server
+  * @details This class uses tcp sockets from Boost.Asio for sending information from the users to the server
   */
 class NetworkPlayerChannel : public IPlayerChannel
 {
@@ -53,18 +53,6 @@ public:
 	 */
 	PlayerAction requestAction(const TableState& tableState, const PlayerState& playerState) override;
 
-	/**
-	 * @copydoc IInputHandler::onPlayersCardDealt(const Card& card)
-	 *
-	 */
-	void onPlayersCardDealt(const Card& card) override;
-
-
-	/**
-	 * @copydoc IOutputHandler::onCommunityCardDealt(const Card& card)
-	 *
-	 */
-	void onCommunityCardDealt(const Card& card) override;
 
 	/**
 	 * @copydoc IOutputHandler::onPlayerAction(const std::string& playerName, const PlayerAction& action)
@@ -102,7 +90,7 @@ public:
 
 /**
 * @brief Custom exception class, that means that the server is stopped during waiting for action
-* @details It's thrown when there is a request to stop and it should be catched by ServerManager::startGame
+* @details It's thrown when there is a request to stop and it should be caught by ServerManager::startGame
 */
 class ServerStoppedException : public std::runtime_error
 {

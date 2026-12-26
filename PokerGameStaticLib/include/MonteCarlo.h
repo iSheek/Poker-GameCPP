@@ -29,7 +29,7 @@ namespace MonteCarlo
 		
 		/**
 		* @brief Helper function that returns equity of the pot
-		* @returns returns value from 0 to 1 from formula: (wins + 0.5*ties) / sum of all
+		* @return value from 0 to 1 from formula: (wins + 0.5*ties) / sum of all
 		*/
 		double getEquity() const;
 	};
@@ -37,7 +37,7 @@ namespace MonteCarlo
 	/**
 	* @brief Function that simulates sampleCount number of games and returns outcomes of these games
 	* @details It randomly generates possible community cards and possible opponents' cards and simulates the results, sampleCount times it returns how many times it won, tied or lost
-	* @param playersCards currently known player's cards
+	* @param playerCards currently known player's cards
 	* @param currentCommunityCards currently known community cards
 	* @param opponentCount how many opponents there are (all players - 1)
 	* @param generator reference to existing generator

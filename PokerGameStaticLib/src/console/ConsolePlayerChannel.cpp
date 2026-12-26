@@ -3,16 +3,15 @@
  * @brief File containing definition of ConsolePlayerChannel's methods
  */
 
+#include "BettingRules.h"
 #include "ConsolePlayerChannel.h"
 #include "CardFormatter.h"
 #include "ConsoleUtils.h"
 #include "ConsoleCONSTANS.h"
-#include "HandEvaluator.h"
 #include "HandScore.h"
 #include <iostream>
 #include <limits>
 #include <Windows.h>
-#include <thread>
 #include <filesystem>
 #include <string>
 #include <string_view>
@@ -20,7 +19,7 @@
 
 constexpr auto LOGFILE_NAME = "playersmoveinfo.log";
 
-int ConsolePlayerChannel::askForValueToRaise(int currentHighestBet, int playersCurrentChips, int xPlacement, int yPlacement)
+int ConsolePlayerChannel::askForValueToRaise(const TableState& tableState, const PlayerState& playerState, int xPlacement, int yPlacement)
 {
 	int valueToRaise = 0;
 
@@ -35,16 +34,15 @@ int ConsolePlayerChannel::askForValueToRaise(int currentHighestBet, int playersC
 			std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n');
 		}
 		if (valueToRaise == 0) return 0;
-		if (valueToRaise % 10 != 0) ConsoleUtils::printAt(xPlacement, yPlacement++, "The smallest chip is 10!");
-		else if (valueToRaise <= currentHighestBet)
+        auto options{ BettingRules::getPossibleOptions(tableState, playerState) };
+        if (!BettingRules::isActionValid(options, PlayerAction{ .actionType = ActionType::RAISE, .amount = valueToRaise }))
 		{
-			ConsoleUtils::printAt(xPlacement, yPlacement++, "The value isn't more than current bet!");
+			ConsoleUtils::printAt(xPlacement, yPlacement++, "Invalid value!");
 		}
-		else if (valueToRaise > playersCurrentChips)
-		{
-			ConsoleUtils::printAt(xPlacement, yPlacement++, "You don't have that much chips!");
-		}
-		else validRaise = true;
+        else
+        {
+            validRaise = true;
+        }
 	}
 	return valueToRaise;
 }
@@ -56,9 +54,6 @@ PlayerAction ConsolePlayerChannel::requestAction(const TableState& tableState, c
 	int xForPlayerCards = (MAX_LINE_LENGTH - ((CARD_WIDTH * 4 / 3) * MAX_PLAYERS_CARDS)) / 4;
 	int yForPlayerCards = STARTING_Y_FOR_PLAYER_CARDS;
 
-	int StartingXForPlayerCards = xForPlayerCards;
-
-	//int lastXForPlayersCards;
 
 	for (const auto& card : playerState.playersCards)
 	{
@@ -123,7 +118,7 @@ PlayerAction ConsolePlayerChannel::requestAction(const TableState& tableState, c
 				break;
 			case 3:
 				playerAction.actionType = ActionType::RAISE;
-				playerAction.amount = askForValueToRaise(tableState.currentHighestBet, playerState.currentChips, xForPlayerCards, yForAction++);
+				playerAction.amount = askForValueToRaise(tableState, playerState, xForPlayerCards, yForAction++);
 				if (playerAction.amount != 0) askForInputs = false;
 				else
 				{
@@ -149,7 +144,7 @@ PlayerAction ConsolePlayerChannel::requestAction(const TableState& tableState, c
 				break;
 			case 3:
 				playerAction.actionType = ActionType::RAISE;
-				playerAction.amount = askForValueToRaise(tableState.currentHighestBet, playerState.currentChips, xForPlayerCards, yForAction++);
+				playerAction.amount = askForValueToRaise(tableState, playerState, xForPlayerCards, yForAction++);
 				if (playerAction.amount != 0) askForInputs = false;
 				else ConsoleUtils::printAt(xForPlayerCards, yForAction++, "--RAISE CANCELED--");
 				break;
@@ -162,10 +157,6 @@ PlayerAction ConsolePlayerChannel::requestAction(const TableState& tableState, c
 	return playerAction;
 }
 
-void ConsolePlayerChannel::onPlayersCardDealt(const Card& card)
-{
-	this->playersCardsGraphics.push_back(ConsoleUtils::generateCardGraphic(card));
-}
 
 ConsolePlayerChannel::ConsolePlayerChannel()
 {
@@ -199,22 +190,6 @@ ConsolePlayerChannel::~ConsolePlayerChannel()
     std::cout << "\033[?7h";
 }
 
-int ConsolePlayerChannel::getConsoleWidth()
-{
-    CONSOLE_SCREEN_BUFFER_INFO csbi;
-    HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
-
-    if (GetConsoleScreenBufferInfo(hConsole, &csbi))
-    {
-        return csbi.srWindow.Right - csbi.srWindow.Left + 1;
-    }
-    return MAX_LINE_LENGTH; // return basic value if any errors
-}
-
-void ConsolePlayerChannel::startOverwritingConsole()
-{
-    std::cout << "\033[H";
-}
 
 void ConsolePlayerChannel::addLog(std::string_view message)
 {
@@ -233,13 +208,11 @@ void ConsolePlayerChannel::addLog(std::string_view message)
 
 void ConsolePlayerChannel::renderTable(const TableState& tableState, const std::vector<PublicPlayerInfo>& publicPlayersInfo)
 {
-    // startOverwritingConsole();
 
     system("cls");
 
     int startingXForPlayerInfo = MAX_LINE_LENGTH / static_cast<int>((publicPlayersInfo.size()));
 
-    // int maxTextForName = MAX_LINE_LENGTH / publicPlayersInfo.size() - 4;
     int maxTextForName = startingXForPlayerInfo - 2;
 
     int xForPlayerInfo = startingXForPlayerInfo;
@@ -380,38 +353,4 @@ void ConsolePlayerChannel::onShowdown(const ShowdownResult& showdownResult)
         this->addLog(winnerLog);
     }
 
-}
-
-
-void ConsolePlayerChannel::checkIfConsoleSizeIsEnough()
-{
-    while (true)
-    {
-        int currentWidth = getConsoleWidth();
-
-        if (currentWidth >= MAX_LINE_LENGTH) {
-            break;
-        }
-
-        std::cout << "\033[2J\033[H"; // clears console and starts to overwrite
-        std::cout << "YOU HAVE TOO THIN CONSOLE FOR PROPER GRAPHIC" << std::endl;
-        std::cout << "PLEASE WIDEN IT TO PLAY" << std::endl;
-
-        // sleep so we won't use too much cpu unnecessarily
-        std::this_thread::sleep_for(std::chrono::milliseconds(500));
-    }
-}
-
-void ConsolePlayerChannel::onCommunityCardDealt(const Card& card)
-{
-    this->communityCardsGraphics.push_back(ConsoleUtils::generateCardGraphic(card));
-}
-
-std::string ConsolePlayerChannel::getCurrentHandString(const std::vector<Card>& communityCards, const std::array<Card, 2>& playersCards) const
-{
-    std::vector<Card> cardsToEvaluate = communityCards;
-    cardsToEvaluate.insert(cardsToEvaluate.end(), playersCards.begin(), playersCards.end());
-    HandScore currentHandScore = HandEvaluator::Evaluate(cardsToEvaluate);
-
-    return CardFormatter::getHandName(currentHandScore.hand);
 }
