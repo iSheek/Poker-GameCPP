@@ -77,3 +77,9 @@ bin/
 imgui.ini
 *.aps
 out/
+
+docs/
+
+CMakeUserPresets.json
+
+logs/
