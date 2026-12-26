@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include "HandScore.h"
+#include "hand/HandScore.h"
 #include <nlohmann/json.hpp>
 #include <array>
 #include <vector>

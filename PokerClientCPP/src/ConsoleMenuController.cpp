@@ -6,10 +6,10 @@
 
 #include "ConsoleMenuController.h"
 #include "ConsoleMenuView.h"
-#include "ConsoleCONSTANS.h"
+#include "console/ConsoleConstants.h"
 #include "MenuChoice.h"
-#include "GameSettings.h"
-#include "NickUtils.h"
+#include "app/GameSettings.h"
+#include "utils/NickUtils.h"
 #include <algorithm>
 #include <string>
 #include <iostream>

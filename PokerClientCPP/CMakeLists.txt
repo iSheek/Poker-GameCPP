@@ -1,9 +1,9 @@
 file(GLOB_RECURSE SRC_FILES CONFIGURE_DEPENDS "src/*.cpp")
-file(GLOB_RECURSE INC_FILES CONFIGURE_DEPENDS "include/*.h")
+file(GLOB_RECURSE INC_FILES CONFIGURE_DEPENDS "src/*.h")
 
 add_executable(PokerClientCPP ${SRC_FILES} ${INC_FILES})
 
-target_include_directories(PokerClientCPP PRIVATE include)
+target_include_directories(PokerClientCPP PRIVATE src)
 
 target_link_libraries(PokerClientCPP PRIVATE PokerGameStaticLib)
 

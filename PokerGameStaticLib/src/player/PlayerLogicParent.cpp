@@ -2,7 +2,7 @@
  * @file PlayerLogicParent.cpp
  * @brief File containing definition of PlayerLogicParent methods
  */
-#include "PlayerLogicParent.h"
+#include "player/PlayerLogicParent.h"
 #include <cstdint>
 
 void PlayerLogicParent::addChips(int chipsToAdd)

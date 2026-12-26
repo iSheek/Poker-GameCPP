@@ -2,8 +2,8 @@
  * @file HandScore.cpp
  * @brief File containing definition of HandScore methods
  */
-#include "HandScore.h"
-#include "Cards.h"
+#include "hand/HandScore.h"
+#include "cards/Cards.h"
 #include <algorithm>
 #include <cassert>
 

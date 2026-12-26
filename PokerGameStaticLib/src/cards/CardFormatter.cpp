@@ -2,7 +2,7 @@
  * @file CardFormatter.cpp
  * @brief File containing definition of CardFormatter methods
  */
-#include <CardFormatter.h>
+#include "cards/CardFormatter.h"
 #include <string>
 
 CardStrings CardFormatter::getCardName(const Card& card)

@@ -4,8 +4,8 @@
  */
 #pragma once
 
-#include "PlayerLogicParent.h"
-#include "IInputHandler.h"
+#include "player/PlayerLogicParent.h"
+#include "interfaces/IInputHandler.h"
 #include <memory>
 
 /**

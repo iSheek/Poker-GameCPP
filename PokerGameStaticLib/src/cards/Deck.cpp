@@ -5,9 +5,9 @@
 #include <vector>
 #include <random>
 
-#include "Deck.h"
-#include "Cards.h"
-#include "DeckType.h"
+#include "cards/Deck.h"
+#include "cards/Cards.h"
+#include "cards/DeckType.h"
 
 constexpr int MAX_RANKS = 14;
 

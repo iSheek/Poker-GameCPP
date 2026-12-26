@@ -6,17 +6,17 @@
 #include "Application.h"
 #include "GUIConstants.h"
 
-#include "ActionFormatter.h"
-#include "BettingRules.h"
-#include "CardFormatter.h"
-#include "GameEndStatusFormatter.h"
-#include "SceneObject.h"
-#include "ChipStack.h"
-#include "CardObject.h"
+#include "player/ActionFormatter.h"
+#include "manager/BettingRules.h"
+#include "cards/CardFormatter.h"
+#include "app/GameEndStatusFormatter.h"
+#include "scene/SceneObject.h"
+#include "scene/ChipStack.h"
+#include "scene/CardObject.h"
 #include "GUIPlayerChannel.h"
-#include "GameApplication.h"
-#include "PlayerSlot.h"
-#include "ImGuiUtils.h"
+#include "app/GameApplication.h"
+#include "scene/PlayerSlot.h"
+#include "ui/ImGuiUtils.h"
 #include <concepts>
 #include <iostream>
 #include <string>

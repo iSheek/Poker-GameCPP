@@ -3,11 +3,11 @@
  * @brief File containing definition of BotPlayerLogic methods
  */
 
-#include "BotPlayerLogic.h"
-#include "ActionFormatter.h"
-#include "BettingRules.h"
-#include "CardFormatter.h"
-#include "MonteCarlo.h"
+#include "player/BotPlayerLogic.h"
+#include "player/ActionFormatter.h"
+#include "manager/BettingRules.h"
+#include "cards/CardFormatter.h"
+#include "player/MonteCarlo.h"
 #include <random>
 #include <algorithm>
 #include <chrono>

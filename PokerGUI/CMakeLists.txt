@@ -1,9 +1,9 @@
 file(GLOB_RECURSE SRC_FILES CONFIGURE_DEPENDS "src/*.cpp")
-file(GLOB_RECURSE INC_FILES CONFIGURE_DEPENDS "include/*.h")
+file(GLOB_RECURSE INC_FILES CONFIGURE_DEPENDS "src/*.h")
 
 add_executable(PokerGUI ${SRC_FILES} ${INC_FILES})
 
-target_include_directories(PokerGUI PRIVATE include)
+target_include_directories(PokerGUI PRIVATE src)
 
 find_package(Stb REQUIRED)
 target_include_directories(PokerGUI PRIVATE ${Stb_INCLUDE_DIR})

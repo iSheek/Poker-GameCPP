@@ -6,9 +6,9 @@
 #pragma once
 
 
-#include "PlayerAction.h"
-#include "TableState.h"
-#include "PlayerState.h"
+#include "player/PlayerAction.h"
+#include "manager/TableState.h"
+#include "player/PlayerState.h"
 #include <vector>
 #include <algorithm>
 

@@ -5,9 +5,9 @@
 #pragma once
 
 
-#include "PlayerLogicParent.h"
-#include "BettingRules.h"
-#include "TableState.h"
+#include "player/PlayerLogicParent.h"
+#include "manager/BettingRules.h"
+#include "manager/TableState.h"
 #include <random>
 #include <string>
 #include <stop_token>

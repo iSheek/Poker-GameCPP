@@ -6,8 +6,8 @@
  */
 
 
-#include "Cards.h"
-#include "HandScore.h"
+#include "cards/Cards.h"
+#include "hand/HandScore.h"
 #include <string>
 
 /**

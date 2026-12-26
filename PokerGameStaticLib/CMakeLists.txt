@@ -3,28 +3,8 @@ file(GLOB_RECURSE INC_FILES CONFIGURE_DEPENDS "include/*.h")
 
 add_library(PokerGameStaticLib STATIC ${SRC_FILES} ${INC_FILES})
 
-
 target_include_directories(PokerGameStaticLib PUBLIC 
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-)
-
-target_include_directories(PokerGameStaticLib PUBLIC 
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/cards>
-)
-target_include_directories(PokerGameStaticLib PUBLIC 
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/console>
-)
-target_include_directories(PokerGameStaticLib PUBLIC 
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/hand>
-)
-target_include_directories(PokerGameStaticLib PUBLIC 
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/manager>
-)
-target_include_directories(PokerGameStaticLib PUBLIC 
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/player>
-)
-target_include_directories(PokerGameStaticLib PUBLIC 
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/server>
 )
 
 IF(WIN32)

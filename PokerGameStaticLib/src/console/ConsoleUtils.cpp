@@ -3,8 +3,8 @@
  * @brief File containing definition of ConsoleUtils methods
  */
 
-#include "ConsoleUtils.h"
-#include "ConsoleCONSTANS.h"
+#include "console/ConsoleUtils.h"
+#include "console/ConsoleConstants.h"
 
 std::vector<std::string> ConsoleUtils::generateCardGraphic(const Card& card)
 {

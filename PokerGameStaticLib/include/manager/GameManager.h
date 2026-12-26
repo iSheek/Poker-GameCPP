@@ -4,11 +4,11 @@
  */
 #pragma once
 
-#include "Deck.h"
-#include "Cards.h"
-#include "PlayerLogicParent.h"
-#include "IOutputHandler.h"
-#include "TableState.h"
+#include "cards/Deck.h"
+#include "cards/Cards.h"
+#include "player/PlayerLogicParent.h"
+#include "interfaces/IOutputHandler.h"
+#include "manager/TableState.h"
 #include <algorithm>
 #include <cassert>
 #include <memory>

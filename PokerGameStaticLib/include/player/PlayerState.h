@@ -4,7 +4,7 @@
  */
 #pragma once
 
-#include "Cards.h"
+#include "cards/Cards.h"
 #include <array>
 #include <nlohmann/json.hpp>
 
