@@ -209,5 +209,5 @@ Code documentation is generated with **Doxygen** and published automatically to 
 
 ## 🤖 Use of AI
 
-During development I used an AI assistant (Claude by Anthropic) as a mentor: for explanations of concepts, code reviews, debugging help and small boilerplate (test data, helper scripts for file reorganization, the draft of this README).
+During development I used an AI assistant as a mentor: for explanations of concepts, part of documentation, code reviews, debugging help and small boilerplate (test data, helper scripts for file reorganization, the draft of this README).
 The design and implementation of the game, its architecture and the code itself were done by me.
