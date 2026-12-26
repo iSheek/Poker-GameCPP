@@ -4,10 +4,10 @@
  */
 #pragma once
 
-#include "PlayerAction.h"
-#include "PlayerState.h"
-#include "Cards.h"
-#include "TableState.h"
+#include "player/PlayerAction.h"
+#include "player/PlayerState.h"
+#include "cards/Cards.h"
+#include "manager/TableState.h"
 #include <array>
 #include <string>
 

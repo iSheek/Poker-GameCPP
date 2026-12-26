@@ -6,8 +6,8 @@
 
 #include <vector>
 
-#include "Cards.h"
-#include "DeckType.h"
+#include "cards/Cards.h"
+#include "cards/DeckType.h"
 
 /**
  * @brief Class representing a deck of cards

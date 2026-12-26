@@ -3,12 +3,12 @@
  * @brief File containing definition of ConsolePlayerChannel's methods
  */
 
-#include "BettingRules.h"
-#include "ConsolePlayerChannel.h"
-#include "CardFormatter.h"
-#include "ConsoleUtils.h"
-#include "ConsoleCONSTANS.h"
-#include "HandScore.h"
+#include "manager/BettingRules.h"
+#include "console/ConsolePlayerChannel.h"
+#include "cards/CardFormatter.h"
+#include "console/ConsoleUtils.h"
+#include "console/ConsoleConstants.h"
+#include "hand/HandScore.h"
 #include <iostream>
 #include <limits>
 #include <Windows.h>

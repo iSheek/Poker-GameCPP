@@ -4,7 +4,7 @@
  * @brief File containing declaration of ActionFormatter namespace
  */
 #include <string>
-#include "PlayerAction.h"
+#include "player/PlayerAction.h"
 
 namespace ActionFormatter
 {

@@ -3,8 +3,8 @@
  * @brief File containing definition of PotCalculator namespace's functions
  */
 
-#include "PotCalculator.h"
-#include "PublicPlayerInfo.h"
+#include "manager/PotCalculator.h"
+#include "player/PublicPlayerInfo.h"
 #include <vector>
 #include <algorithm>
 #include <stdexcept>

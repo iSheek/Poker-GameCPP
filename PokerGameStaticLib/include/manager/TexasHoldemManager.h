@@ -4,9 +4,9 @@
  */
 #pragma once
 
-#include "GameManager.h"
-#include "HandEvaluator.h"
-#include "PublicPlayerInfo.h"
+#include "manager/GameManager.h"
+#include "hand/HandEvaluator.h"
+#include "player/PublicPlayerInfo.h"
 #include <vector>
 #include <stdexcept>
 #include <algorithm>

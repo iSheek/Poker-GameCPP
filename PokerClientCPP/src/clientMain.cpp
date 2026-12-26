@@ -4,11 +4,11 @@
  */
 
 
-#include "ConsolePlayerChannel.h"
+#include "console/ConsolePlayerChannel.h"
 #include "ConsoleMenuView.h"
 #include "ConsoleMenuController.h"
-#include "GameSettings.h"
-#include "GameApplication.h"
+#include "app/GameSettings.h"
+#include "app/GameApplication.h"
 #include <iostream>
 #include <string>
 #include <optional>

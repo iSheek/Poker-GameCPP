@@ -6,7 +6,7 @@
 #pragma once
 
 #include <vector>
-#include "PublicPlayerInfo.h"
+#include "player/PublicPlayerInfo.h"
 
 /**
  * @brief Namespace containing functions and struct for calculating all pots

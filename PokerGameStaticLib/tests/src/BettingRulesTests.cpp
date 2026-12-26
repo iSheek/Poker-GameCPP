@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 #include "manager/BettingRules.h"
-#include "TableState.h"
+#include "manager/TableState.h"
 #include "player/PlayerState.h"
 #include <algorithm>
 

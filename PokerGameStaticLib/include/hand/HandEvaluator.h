@@ -4,8 +4,8 @@
  */
 #pragma once
 
-#include "Cards.h"
-#include "HandScore.h"
+#include "cards/Cards.h"
+#include "hand/HandScore.h"
 #include <vector>
 
 /**

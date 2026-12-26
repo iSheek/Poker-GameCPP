@@ -5,7 +5,7 @@
 
 #include "AppWindow.h"
 #include "GUIConstants.h"
-#include "PathUtils.h"
+#include "utils/PathUtils.h"
 
 #include <stb_image.h>
 #include <cstdio>

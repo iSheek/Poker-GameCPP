@@ -3,10 +3,10 @@
  * @brief File containing definition of TexasHoldemManager methods
  */
 
-#include "TexasHoldemManager.h"
-#include "BettingRules.h"
-#include "PotCalculator.h"
-#include "ShowdownResult.h"
+#include "manager/TexasHoldemManager.h"
+#include "manager/BettingRules.h"
+#include "manager/PotCalculator.h"
+#include "manager/ShowdownResult.h"
 #include <algorithm>
 #include <cassert>
 #include <optional>

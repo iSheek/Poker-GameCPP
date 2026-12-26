@@ -4,11 +4,11 @@
  */
 #pragma once
 
-#include "IPlayerChannel.h"
-#include "PlayerAction.h"
-#include "PlayerState.h"
-#include "TableState.h"
-#include "HandScore.h"
+#include "interfaces/IPlayerChannel.h"
+#include "player/PlayerAction.h"
+#include "player/PlayerState.h"
+#include "manager/TableState.h"
+#include "hand/HandScore.h"
 #include <string>
 #include <string_view>
 #include <fstream>

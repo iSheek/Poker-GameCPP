@@ -2,8 +2,8 @@
  * @file HandEvaluator.cpp
  * @brief File containing definition of HandEvaluator methods
  */
-#include "Cards.h"
-#include "HandScore.h"
+#include "cards/Cards.h"
+#include "hand/HandScore.h"
 #include <vector>
 #include <algorithm>
 #include <optional>
@@ -11,7 +11,7 @@
 #include <exception>
 #include <stdexcept>
 
-#include "HandEvaluator.h"
+#include "hand/HandEvaluator.h"
 
 	// Every function here should have sorted cards in parameter
 
