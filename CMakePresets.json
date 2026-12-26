@@ -21,6 +21,11 @@
 		  "value" : "x64",
 		  "strategy" : "external"
 	  }
+	},
+	{
+	  "name": "ninja-release",
+	  "inherits": "ninja",
+	  "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
 	}
   ]
 }
