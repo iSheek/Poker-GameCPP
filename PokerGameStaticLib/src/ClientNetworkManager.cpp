@@ -46,9 +46,6 @@ void ClientNetworkManager::startRead()
 				case NetworkCommand::ON_PLAYER_ACTION:
 					handleOnPlayerAction(jReceived);
 					break;
-				case NetworkCommand::ON_COMMUNITY_CARD_DEALT:
-					handleOnCommunityCardDealt(jReceived);
-					break;
 				case NetworkCommand::REQUEST_ACTION:
 					handleRequestAction(jReceived);
 					break;
@@ -104,19 +101,6 @@ void ClientNetworkManager::handleOnPlayerAction(const nlohmann::json& jReceived)
 	}
 }
 
-void ClientNetworkManager::handleOnCommunityCardDealt(const nlohmann::json& jReceived)
-{
-	try
-	{
-		Card card = jReceived["data"]["card"].get<Card>();
-		this->pPlayerChannel->onCommunityCardDealt(card);
-	}
-	catch (const std::exception& e)
-	{
-		std::cout << "ERROR: " << e.what() << '\n';
-	}
-
-}
 
 void ClientNetworkManager::handleRequestAction(const nlohmann::json& jReceived)
 {

@@ -1,5 +1,8 @@
 #pragma once
-
+/**
+ * @file ActionFormatter.h
+ * @brief File containing declaration of ActionFormatter namespace
+ */
 #include <string>
 #include "PlayerAction.h"
 

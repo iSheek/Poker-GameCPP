@@ -38,8 +38,8 @@ public:
 	* 
 	* @details Instead of manually putting aggressive level, the constructor will randomly choose aggressiveLevel between 1 and 10
 	* @param botName name of the bot
-	* @param stopToken stop_token
 	* @param[in] startingChips amount of chips that bot will start with
+	* @param stopToken stop_token
 	*/
 	BotPlayerLogic(const std::string& botName, int startingChips, std::stop_token stopToken);
 	

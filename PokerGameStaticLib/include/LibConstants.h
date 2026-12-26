@@ -1,4 +1,8 @@
 #pragma once
+/**
+* @file LibConstants.h
+* @brief File containing constants for the library
+*/
 
 #include <string_view>
 

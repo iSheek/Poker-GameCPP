@@ -1,3 +1,7 @@
+/**
+* @file ActionHud.cpp
+* @brief File containing definition of ActionHud class' methods
+*/
 
 #include "ActionHud.h"
 

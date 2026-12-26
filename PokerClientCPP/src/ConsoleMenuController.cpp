@@ -38,8 +38,8 @@ MenuChoice ConsoleMenuController::askForMenuChoice()
 		std::cin >> choice;
 		if (!std::cin)
 		{
-			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 			std::cin.clear();
+			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 		}
 		showError = true;
 	}
@@ -66,8 +66,8 @@ std::string ConsoleMenuController::askForNickname()
 		showError = true;
 		if (!std::cin)
 		{
-			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 			std::cin.clear();
+			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 			continue;
 		}
 
@@ -102,8 +102,8 @@ std::string ConsoleMenuController::askForIP()
 
 		if (!std::cin)
 		{
-			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 			std::cin.clear();
+			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 			continue;
 		}
 		else break;
@@ -126,8 +126,8 @@ int ConsoleMenuController::askForPortToConnect()
 
 		if (!std::cin)
 		{
-			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 			std::cin.clear();
+			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 			continue;
 		}
 		else break;
@@ -152,8 +152,8 @@ int ConsoleMenuController::askForPortToCreate()
 
 		if (!std::cin)
 		{
-			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 			std::cin.clear();
+			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 			
 			continue;
 		}
@@ -180,8 +180,8 @@ int ConsoleMenuController::askForBotsCount()
 		std::cin >> givenCount;
 		if (!std::cin)
 		{
-			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 			std::cin.clear();
+			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 			
 			continue;
 		}
@@ -214,8 +214,8 @@ int ConsoleMenuController::askForPlayerCount()
 		std::cin >> givenCount;
 		if (!std::cin)
 		{
-			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 			std::cin.clear();
+			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 			
 			continue;
 		}
@@ -245,8 +245,8 @@ int ConsoleMenuController::askForStartingChips()
 
 		if (!std::cin)
 		{
-			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 			std::cin.clear();
+			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 			
 			continue;
 		}

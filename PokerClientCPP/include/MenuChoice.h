@@ -1,6 +1,6 @@
 /**
  * @file MenuChoice.h
- * @brief File containing declaration of MenuChoice structure
+ * @brief File containing declaration of MenuChoice enum
  */
 #pragma once
 

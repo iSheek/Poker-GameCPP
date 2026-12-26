@@ -37,7 +37,7 @@ namespace PotCalculator
 		/**
 		 * @brief Function that returns the smallest current contribution of non folded player
 		 * @param playersContribution vector of every player's contribution to pots
-		 * @param publicPlayersInfo vector of public informations of every player
+		 * @param publicPlayersInfo vector of public information of every player
 		 * @return min contribution of nonfolded players
 		 */
 		int minNonFoldedChips(const std::vector<int>& playersContribution, const std::vector<PublicPlayerInfo>& publicPlayersInfo)

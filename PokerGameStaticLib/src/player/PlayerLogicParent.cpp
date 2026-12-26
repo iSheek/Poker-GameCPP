@@ -37,7 +37,6 @@ void PlayerLogicParent::resetChips()
 void PlayerLogicParent::resetPlayer(int startingChips)
 {
 	resetCards();
-	resetChips();
 	this->playersChips = startingChips;
 	this->hasFolded = false;
 	this->currentBet = 0;

@@ -44,22 +44,6 @@ struct ShowdownEvent
 	ShowdownResult result{};
 };
 
-/**
-* @brief Struct with data for @ref IOutputHandler::onCommunityCardDealt
-*/
-struct CommunityCardDealtEvent
-{
-	Card card{};
-};
-
-/**
-* @brief Struct with data for @ref IInputHandler::onPlayersCardDealt
-*/
-struct PlayerCardDealtEvent
-{
-	Card card{};
-};
-
 
 /**
 * @brief Struct with data for @ref IInputHandler::requestAction
@@ -74,7 +58,7 @@ struct ActionRequestEvent
 };
 
 /**
-* @brief Struct with data for @ref 
+* @brief Struct with data for ending game 
 */
 struct GameEndEvent
 {
@@ -88,8 +72,6 @@ using GameEvent = std::variant<
 	TableStateEvent,
 	PlayerActionEvent,
 	ShowdownEvent,
-	CommunityCardDealtEvent,
-	PlayerCardDealtEvent,
 	GameEndEvent,
 	ActionRequestEvent
 >;

@@ -1,5 +1,8 @@
 #pragma once
-
+/**
+ * @file GameEndStatusFormatter.h
+ * @brief File containing declaration of GameEndStatusFormatter namespace
+ */
 #include "GameEndStatus.h"
 #include <string>
 
@@ -33,6 +36,9 @@ namespace GameEndStatusFormatter
 			break;
 		case GameEndStatus::INVALID_NICKNAME:
 			toReturn = "INVALID NICKNAME";
+			break;
+		case GameEndStatus::UNEXPECTED_ERROR:
+			toReturn = "UNEXPECTED ERROR";
 			break;
 		}
 		return toReturn;

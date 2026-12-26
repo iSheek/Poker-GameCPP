@@ -42,7 +42,6 @@ public:
 	GUIPlayerChannel& operator=(GUIPlayerChannel&& other) = delete;
 	///@}
 
-	void onCommunityCardDealt(const Card& card) override;
 	void onPlayerAction(const std::string& playerName, const PlayerAction& action) override;
 	void onShowdown(const ShowdownResult& showdownResult) override;
 	void renderTable(const TableState& tableState, const std::vector<PublicPlayerInfo>& publicPlayersInfo) override;
@@ -53,7 +52,6 @@ public:
 	* @throws GameTerminationException if there is a request to stop or if broken promise from std::future @ref GameTerminationException
 	*/
 	PlayerAction requestAction(const TableState& tableState, const PlayerState& playerState) override;
-	void onPlayersCardDealt(const Card& card) override;
 };
 
 /**

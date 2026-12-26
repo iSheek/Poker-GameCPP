@@ -16,7 +16,7 @@ namespace
 {
 	/**
 	* @brief Helper function that reads PublicPlayerInfo from the socket
-	* @details The read operation is blocking, TODO async_read_until to prevent client from blocking if he doesn't send info
+	* @details The read operation is blocking, @note blocking read: a client that connects and sends nothing blocks accepting other players
 	* @param socket socket from where data will be read
 	* @return data read from the socket, or nullopt if something goes wrong
 	*/

@@ -17,7 +17,7 @@ struct TableState
 	int currentHighestBet{};				///< The highest bet placed in the current betting round
 	long currentPot{};						///< The total chips currently in the pot
 	std::vector<Card> communityCards{};		///< The community cards dealt on the table
-	int lastFullRaiseAmount{};				///< How much does raise increased (at the start of each phase it is equal to big blind)
+	int lastFullRaiseAmount{};				///< How much has raise increased (at the start of each phase it is equal to big blind)
 	std::string playerWithCurrentMove{};	///< name of the player who currently has move
 	std::string dealerName{};				///< name of the dealer
 	int playersInRound{};					///< number of non-folded players active in game (includes player who makes decision)

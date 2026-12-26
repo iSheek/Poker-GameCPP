@@ -54,14 +54,6 @@ public:
 		this->pPlayers.push_back(pPlayer);
 	}
 
-	/**
-	 * @brief Sets a new vector of output handlers
-	 * @param newHandler vector of shared pointers to the new output handler
-	 */
-	void setPOutputHandler(const std::vector<std::shared_ptr<IOutputHandler>>& newHandler)
-	{
-		this->outputHandlers = newHandler;
-	}
 
 	/**
 	 * @brief Adds an output handler to the game
