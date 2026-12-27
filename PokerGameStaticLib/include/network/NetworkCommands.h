@@ -25,6 +25,7 @@ NLOHMANN_JSON_SERIALIZE_ENUM(NetworkCommand, {
 	{NetworkCommand::UNKNOWN, "unknown"},
 	{NetworkCommand::RENDER_TABLE, "renderTable"},
 	{NetworkCommand::REQUEST_ACTION, "requestAction"},
+	{NetworkCommand::ON_PLAYER_ACTION, "onPlayerAction"},
 	{NetworkCommand::ON_SHOWDOWN, "onShowdown"},
 	{NetworkCommand::GAME_ENDED, "gameEnded"},
 	{NetworkCommand::CONNECTION_DECLINE, "connectionDecline"},
